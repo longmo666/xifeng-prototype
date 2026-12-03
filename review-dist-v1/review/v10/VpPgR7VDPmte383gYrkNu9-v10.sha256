@@ -1,0 +1,8 @@
+SHA2-256(review/v10/baseline/DistOrderApprovalView.tsx)= b7db272493d2e48e3dde2563f0ba2fe7c378d6fbbc7b2e6d1bfc625dfc0bf6ad
+SHA2-256(review/v10/baseline/DistributorOrderView.tsx)= 9c9ef60ba60eeb7ca0d75384129a600b173c2b1b63c986b15e77d968c3f848b2
+SHA2-256(review/v10/baseline/MiniDistReview.tsx)= f685460bd6f0cd600b2bb71511d237dfa861b200ed43c47ea623a6abe88ee3ed
+SHA2-256(review/v10/baseline/VisitDistOrders.tsx)= 0996d20cdf4845c03fc8d3beb19530ee9c5479af9baca9a4dd3d5f1731514018
+SHA2-256(src/app/DistOrderApprovalView.tsx)= 022f5253f38dd78b646ba7f242d8df4128726ffe397695a66ecc251a0028ca16
+SHA2-256(src/app/DistributorOrderView.tsx)= 627dc709a2633b8ee59f78a5073aa920dd91d81994947184073ad9ef712d9b83
+SHA2-256(src/app/MiniDistReview.tsx)= ccdfdebce1a8ffb83f80a9a9d51ced6e33309a7b120250061807a63cf1ff07e4
+SHA2-256(src/app/VisitDistOrders.tsx)= fa0a97cc069ba60da6df2deae16a24aa144bcd1549a04a2ad6ed5bd875287e5a

@@ -1,0 +1,1071 @@
+{
+  "source": "Figma Make Download code",
+  "figma_key": "VpPgR7VDPmte383gYrkNu9",
+  "file_count": 160,
+  "text_count": 129,
+  "binary_count": 31,
+  "unreadable_archive_entries": [],
+  "references_without_file": [
+    {
+      "name": "收货凭证.jpg",
+      "mime": "image/jpeg",
+      "reference": "src/app/DistributorOrderView.tsx:38",
+      "note": "订单示例中的文件名，归档中无同名附件。"
+    }
+  ],
+  "files": [
+    {
+      "path": ".figma/README.md",
+      "category": "其他文本",
+      "bytes": 664,
+      "sha256": "6ab2aa81b6dee16d3426441f67c7f0f1d4562ed358431aea232a543ad76bbdac"
+    },
+    {
+      "path": ".figma/backup/package.json",
+      "category": "配置",
+      "bytes": 2610,
+      "sha256": "871ddf183c4eef2110dbe0dd14d6e926c9c10f2a94818a84f2f763c0fa0a54b6"
+    },
+    {
+      "path": ".figma/make/analyze-routes",
+      "category": "源码或脚本",
+      "bytes": 70,
+      "sha256": "7a81578bcfa5ba5f2105d7165e0cd2d8d1c6151d2a0c5ba766b3ef1c824ee788"
+    },
+    {
+      "path": ".figma/make/deploy",
+      "category": "源码或脚本",
+      "bytes": 88,
+      "sha256": "fe35b0aff744f5aa8bb16eb1590c720ff6b0ff4bce9ede78f73e02bbfd7e7f3f"
+    },
+    {
+      "path": ".figma/make/deploy-preview",
+      "category": "源码或脚本",
+      "bytes": 163,
+      "sha256": "3b82ce85bad03ce7b0e4e288a6e40e5caf119c41a392de3d3420ff17c42d0e8b"
+    },
+    {
+      "path": ".figma/make/dev",
+      "category": "源码或脚本",
+      "bytes": 52,
+      "sha256": "91f795e632539988b0fe3de57084839f41a827ba5c274590388f7d0650ec2314"
+    },
+    {
+      "path": ".figma/make/dev.json",
+      "category": "配置",
+      "bytes": 975,
+      "sha256": "9f7139c09b3d4312a9a1fb6b669fe61ce79827391e20d52777b51f1cff6c82d3"
+    },
+    {
+      "path": ".figma/make/format",
+      "category": "源码或脚本",
+      "bytes": 63,
+      "sha256": "254598ef0d1a61c3abc2a426c7065487ca140c8f9b90e4d66ea05dff20832335"
+    },
+    {
+      "path": ".figma/make/install",
+      "category": "源码或脚本",
+      "bytes": 107,
+      "sha256": "619e90815c226d3f1ed95edda14af61e74d0c9a584dc01e084fca6df829ec245"
+    },
+    {
+      "path": ".figma/make/langserver",
+      "category": "源码或脚本",
+      "bytes": 106,
+      "sha256": "e6b9034d28bbc82e6333a3b77f8d5fd593ac54eeed7e4e76569329fdbb534fff"
+    },
+    {
+      "path": ".figma/make/migrated-package-aliases.json",
+      "category": "配置",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": ".figma/make/site.json",
+      "category": "配置",
+      "bytes": 283,
+      "sha256": "dd7739d4c5c150477a0b2cd54ee9da1c820e4942a1054b451dbeb087d0c9a0ee"
+    },
+    {
+      "path": ".gitattributes",
+      "category": "配置",
+      "bytes": 7728,
+      "sha256": "fdd53ecc7bf79a69d3ef228ec98e0151f10e02702b90b553f04785b61db68354"
+    },
+    {
+      "path": ".gitignore",
+      "category": "配置",
+      "bytes": 424,
+      "sha256": "6770e60e045a25964f62df2a396a19b3f5c402facbf43c73c125b021b2fc5674"
+    },
+    {
+      "path": ".mise.toml",
+      "category": "配置",
+      "bytes": 43,
+      "sha256": "6d2834ef5f78a7dc4c384570a62b895137fdf63df171d237f0747932bd001435"
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "其他文本",
+      "bytes": 548,
+      "sha256": "0920554f86f700fdb869e29d1991a5330f672a3c001eb30146598f6e4852d3cd"
+    },
+    {
+      "path": "ATTRIBUTIONS.md",
+      "category": "其他文本",
+      "bytes": 290,
+      "sha256": "7eef0ed2b6fb8a4d85c6217fbcbebfdedc8e4ac286d55920ea8de35167baa89f"
+    },
+    {
+      "path": "CLAUDE.md",
+      "category": "其他文本",
+      "bytes": 11,
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    {
+      "path": "default_shadcn_theme.css",
+      "category": "样式",
+      "bytes": 4319,
+      "sha256": "54729cdf634fadd501e3c92429ebfabb3f80553157f35051338cbda1337c1bda"
+    },
+    {
+      "path": "download/xifeng-prototype-source.zip",
+      "category": "二进制资源",
+      "bytes": 6994966,
+      "sha256": "dd2ec8b906530aa6d8833a51df4da7d96353b4573d8b4f586b867ba65790a951",
+      "mime": "application/zip",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "guidelines/Guidelines.md",
+      "category": "其他文本",
+      "bytes": 4012,
+      "sha256": "bd3385192a2357ab26edf5441d7db4c7f14e2d26d0de9188e69c3557fd18c1e9"
+    },
+    {
+      "path": "index.html",
+      "category": "源码或脚本",
+      "bytes": 637,
+      "sha256": "b52a37966db5402c9aa4f5866749e5eb58f3d2590e9e53948c13f6898b367ea1"
+    },
+    {
+      "path": "package.json",
+      "category": "配置",
+      "bytes": 2985,
+      "sha256": "4c3ecdfa7e4c963e94e51a595ac10d6b8fbe51dd39cb5b9578b64225d181d3be"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "category": "配置",
+      "bytes": 177130,
+      "sha256": "c5ed9e21ed21eb37d06bc975986c769995b1e437abdcd4094e0b784befbf5c63"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "category": "配置",
+      "bytes": 17,
+      "sha256": "11c9ba769c156f38b55880ec6e76fe59d8bfe38ebd728b286161e9e73a3def59"
+    },
+    {
+      "path": "postcss.config.mjs",
+      "category": "配置",
+      "bytes": 460,
+      "sha256": "3bd292996c6442cf7bb3a766e7d512d0aef81d9db108933d68d17c9cd715632c"
+    },
+    {
+      "path": "src/app/AddressApprovalView.tsx",
+      "category": "源码或脚本",
+      "bytes": 15383,
+      "sha256": "e9a18f2a5b00443c50d064d06f659d5909297b2d19ccb68cf3111b0a8a7d42b8"
+    },
+    {
+      "path": "src/app/AddressOpLogView.tsx",
+      "category": "源码或脚本",
+      "bytes": 3622,
+      "sha256": "ad91691843baf82c7259844ffcb8ade42320d28cb296095ab30e509f326f87fe"
+    },
+    {
+      "path": "src/app/App.tsx",
+      "category": "源码或脚本",
+      "bytes": 164559,
+      "sha256": "045845b04b334bf319dbd63bc67da905c1eaf60b2c5baffb2c840d5f2c9d4144"
+    },
+    {
+      "path": "src/app/BClassFreeOrderView.tsx",
+      "category": "源码或脚本",
+      "bytes": 39037,
+      "sha256": "0dfefb3654456f97dd0f8431b3cc7a09be255576f68e2b2c7d5fa8e8731a2ec4"
+    },
+    {
+      "path": "src/app/BClassProductMaintainView.tsx",
+      "category": "源码或脚本",
+      "bytes": 16764,
+      "sha256": "b72b7a9d33cbd79fa3d51442ced2a167f6bde42f5254610f957d0ffee817f06f"
+    },
+    {
+      "path": "src/app/BizKpiView.tsx",
+      "category": "源码或脚本",
+      "bytes": 24079,
+      "sha256": "456fc76627406a604a68f12e890b9219e937f7bef0890334250907c601082537"
+    },
+    {
+      "path": "src/app/ChannelDistributorView.tsx",
+      "category": "源码或脚本",
+      "bytes": 25291,
+      "sha256": "de8ac00e5e79333a72a9edf835e9ba0cdf8e222927981a3d6d89fbe7fdbdb1a7"
+    },
+    {
+      "path": "src/app/DealerAddressView.tsx",
+      "category": "源码或脚本",
+      "bytes": 18147,
+      "sha256": "74ec63a613bac44297f3dc4fffa35c1e31b3344859b6ceb9b934eb7c079877be"
+    },
+    {
+      "path": "src/app/DirectInvestReportView.tsx",
+      "category": "源码或脚本",
+      "bytes": 65715,
+      "sha256": "5eef024306573a106e82a6ae5c6e8f74ec08a16b97f1021cb9437db46b99d8cc"
+    },
+    {
+      "path": "src/app/DistOrderApprovalView.tsx",
+      "category": "源码或脚本",
+      "bytes": 7679,
+      "sha256": "88c38162230f83d11b999931a41a20fa9ee2556be828025db6b75fb8037894c1"
+    },
+    {
+      "path": "src/app/DistributorOrderView.tsx",
+      "category": "源码或脚本",
+      "bytes": 42327,
+      "sha256": "ea2f0223699ea8fb48ff19f098a0c2452465b49b14b111db24c5cd58ee8e60ce"
+    },
+    {
+      "path": "src/app/FormKit.tsx",
+      "category": "源码或脚本",
+      "bytes": 22871,
+      "sha256": "0fb7d0d3fb7f5ca1aa6f9863ec44a5b920fa6e0a0d6b0948ec1454cd286d3ac1"
+    },
+    {
+      "path": "src/app/HistoricalUnfreezeView.tsx",
+      "category": "源码或脚本",
+      "bytes": 23638,
+      "sha256": "b252c827676b6ff2c8af8b4abe0a8d05525715298fabc6fe218ad7e254f793c8"
+    },
+    {
+      "path": "src/app/LogReport.tsx",
+      "category": "源码或脚本",
+      "bytes": 5544,
+      "sha256": "018896974bbc8dd3578edb18d8dd02862cad57bc0244deef85b90853eea2dea1"
+    },
+    {
+      "path": "src/app/MiniAddressView.tsx",
+      "category": "源码或脚本",
+      "bytes": 54099,
+      "sha256": "fef15009c97d9165b4a182d8fe289c0af6620be0b4f76fd3777ee854e61f87da"
+    },
+    {
+      "path": "src/app/MiniDealerAppView.tsx",
+      "category": "源码或脚本",
+      "bytes": 59257,
+      "sha256": "8478ecac751b4261004d2c4df8f77133e9347192182ea923a74eb629f83d0cc8"
+    },
+    {
+      "path": "src/app/MobileVisitView.tsx",
+      "category": "源码或脚本",
+      "bytes": 63140,
+      "sha256": "91c4f16918eb53a7dee6f6c5975d70458118231cb8478cfba7465165038955f2"
+    },
+    {
+      "path": "src/app/NewTerminalView.tsx",
+      "category": "源码或脚本",
+      "bytes": 23944,
+      "sha256": "4c070732517b9e8e94e2f654ff85a49e1f4b2334a515705463ad7e3a2de6d26d"
+    },
+    {
+      "path": "src/app/ProductScanRatioView.tsx",
+      "category": "源码或脚本",
+      "bytes": 14576,
+      "sha256": "ba17a0772e7326f48a2d16da62cbfed1ea91e4f4c96e61beb6db4cd132ff1557"
+    },
+    {
+      "path": "src/app/QuotaParameterConfigView.tsx",
+      "category": "源码或脚本",
+      "bytes": 12523,
+      "sha256": "afd30bb8e6d1c7048e2f84cd40e1fc1bad444427dd5c2f97a1794fd835980cd7"
+    },
+    {
+      "path": "src/app/QuotaProductDesignView.tsx",
+      "category": "源码或脚本",
+      "bytes": 30383,
+      "sha256": "104971ec8ccecb12577a1afc66b1c4737b3ee6c73bfa2b2b81c68701bc731827"
+    },
+    {
+      "path": "src/app/QuotaProductView.tsx",
+      "category": "源码或脚本",
+      "bytes": 18253,
+      "sha256": "7322163390d6ef90e6325d311f9b6547ee6f5891f691dc5964a278353db97455"
+    },
+    {
+      "path": "src/app/RemoteScanReportView.tsx",
+      "category": "源码或脚本",
+      "bytes": 18298,
+      "sha256": "ab555793fb18375575f8b57b6f2ef5dec61e9fe0a5100347185226e87abf4dcc"
+    },
+    {
+      "path": "src/app/StoreFeeGenView.tsx",
+      "category": "源码或脚本",
+      "bytes": 33346,
+      "sha256": "64b8bca75a32ae1bc5b9d3e4b6be001416ee6f36927649e5cccd760c35730c8a"
+    },
+    {
+      "path": "src/app/SupplyAdjustView.tsx",
+      "category": "源码或脚本",
+      "bytes": 85292,
+      "sha256": "e30a128787a59c252e0c1aa51ab3a17b8bc616dbac4522580d970af3a5b99d50"
+    },
+    {
+      "path": "src/app/TastingScanConfigView.tsx",
+      "category": "源码或脚本",
+      "bytes": 13392,
+      "sha256": "fc934a71eb8705a83123a993bc2ff1463a8733aeb1db1edcd2f068e063172b9c"
+    },
+    {
+      "path": "src/app/TerminalCheckView.tsx",
+      "category": "源码或脚本",
+      "bytes": 77148,
+      "sha256": "9d3599ef2fc3d5b54da8c875223192b715af5cbeae4ea34843f89b50a7efa538"
+    },
+    {
+      "path": "src/app/TerminalRightsView.tsx",
+      "category": "源码或脚本",
+      "bytes": 47945,
+      "sha256": "48bc2cdbdb588869a11e1b0b25ec004ef8ef42ae5ab082e3d3422270f8b1b14f"
+    },
+    {
+      "path": "src/app/TerminalWithdrawConfigView.tsx",
+      "category": "源码或脚本",
+      "bytes": 17388,
+      "sha256": "2c658577f2befdb84c2f3dcb5688ab9092ab4e585a41d856b05784ab978b5d39"
+    },
+    {
+      "path": "src/app/WebFilterBar.tsx",
+      "category": "源码或脚本",
+      "bytes": 5932,
+      "sha256": "b6cd6a5543665adc2fa06dd8868bc58938b809c29136409b0523e575b507cb10"
+    },
+    {
+      "path": "src/app/components/figma/ImageWithFallback.tsx",
+      "category": "源码或脚本",
+      "bytes": 1153,
+      "sha256": "79caaf9d1736698c090823383f7b18a9496e9c1309a40f925c8aeb37e496bd8e"
+    },
+    {
+      "path": "src/app/components/ui/accordion.tsx",
+      "category": "源码或脚本",
+      "bytes": 2060,
+      "sha256": "0ff6fadd3560c21aa67911d817f89d206188fd07bd57244ba59a117bd4ff9cb4"
+    },
+    {
+      "path": "src/app/components/ui/alert-dialog.tsx",
+      "category": "源码或脚本",
+      "bytes": 3866,
+      "sha256": "16f0bf95de446a8579cba6e75557fd83eb4aa0dbbc77ee936fbb59451e9390e9"
+    },
+    {
+      "path": "src/app/components/ui/alert.tsx",
+      "category": "源码或脚本",
+      "bytes": 1621,
+      "sha256": "19835c5f03b78e8915b5e8900a0681ddfb83e3bcc0c9930e62f31c01e4dfb129"
+    },
+    {
+      "path": "src/app/components/ui/aspect-ratio.tsx",
+      "category": "源码或脚本",
+      "bytes": 284,
+      "sha256": "7706745e217bebbc2d7bdf6697e9c6d484061146ae771755c9b6f240762c7217"
+    },
+    {
+      "path": "src/app/components/ui/avatar.tsx",
+      "category": "源码或脚本",
+      "bytes": 1104,
+      "sha256": "d40b1cbabe71c094c6bcf089ac5702ec77623dbc75c770ca9f86530e03d6fea1"
+    },
+    {
+      "path": "src/app/components/ui/badge.tsx",
+      "category": "源码或脚本",
+      "bytes": 1636,
+      "sha256": "8329a0b50f818665f1aca05ab93c16b103178b463f2949234ee4416bbc7d3fe2"
+    },
+    {
+      "path": "src/app/components/ui/breadcrumb.tsx",
+      "category": "源码或脚本",
+      "bytes": 2368,
+      "sha256": "c9fcf4df692c80c06ccc38c32f7045d1f389197c503edac32941cde64bada62e"
+    },
+    {
+      "path": "src/app/components/ui/button.tsx",
+      "category": "源码或脚本",
+      "bytes": 2106,
+      "sha256": "a3f96150fdf0c929eec3759673cc34b2cf5538fc088b25a54c00e0a3ed1c3f60"
+    },
+    {
+      "path": "src/app/components/ui/calendar.tsx",
+      "category": "源码或脚本",
+      "bytes": 2913,
+      "sha256": "280ba2b6416bb46259762fbb0068c61e93f186242516a10c2f319d484b09485d"
+    },
+    {
+      "path": "src/app/components/ui/card.tsx",
+      "category": "源码或脚本",
+      "bytes": 1988,
+      "sha256": "afc99cfa090791e394e68766095a4a86f5f6140521546b32d4b298061d72473f"
+    },
+    {
+      "path": "src/app/components/ui/carousel.tsx",
+      "category": "源码或脚本",
+      "bytes": 5606,
+      "sha256": "5ffdde6336f0ee479c11255f3b951b230a1771f0080323f4dd0def03d677f50c"
+    },
+    {
+      "path": "src/app/components/ui/chart.tsx",
+      "category": "源码或脚本",
+      "bytes": 9852,
+      "sha256": "e3e14ac980ce857edda5414ceaf8d7e504b5be37a4d99c28ff67c4c2535f51ff"
+    },
+    {
+      "path": "src/app/components/ui/checkbox.tsx",
+      "category": "源码或脚本",
+      "bytes": 1244,
+      "sha256": "894eb30992723a15e3ae75c46a3bf8808a526f5b3bff2c61c78f4d3e8d521cb8"
+    },
+    {
+      "path": "src/app/components/ui/collapsible.tsx",
+      "category": "源码或脚本",
+      "bytes": 806,
+      "sha256": "b763764ebced561c04e2e6ada9dc53375bb90b9f4bcb91b0f3d5de7381aaf0cb"
+    },
+    {
+      "path": "src/app/components/ui/command.tsx",
+      "category": "源码或脚本",
+      "bytes": 4662,
+      "sha256": "17ae21889928aeb0c042911153b7f0715bf537b190da31f16fc5798b9439aa2f"
+    },
+    {
+      "path": "src/app/components/ui/context-menu.tsx",
+      "category": "源码或脚本",
+      "bytes": 8251,
+      "sha256": "e17a7028f18669ddd104e0f40fbb0110ebab0cfc89ad6910a43d2dc8539e7c22"
+    },
+    {
+      "path": "src/app/components/ui/dialog.tsx",
+      "category": "源码或脚本",
+      "bytes": 3828,
+      "sha256": "f4adc0065a7f795b5d99b8afe095a443d2d03b523cf5f958bc36ee7fbe0d3e45"
+    },
+    {
+      "path": "src/app/components/ui/drawer.tsx",
+      "category": "源码或脚本",
+      "bytes": 4085,
+      "sha256": "5a99d073185e0ef6d984436547dce1f99c333dde7c1d7f33a2155dce05216514"
+    },
+    {
+      "path": "src/app/components/ui/dropdown-menu.tsx",
+      "category": "源码或脚本",
+      "bytes": 8313,
+      "sha256": "798b5337dc147d88c65de01f7221e0bfa04272968a1fce6acc1ec0bef7d9ddb9"
+    },
+    {
+      "path": "src/app/components/ui/form.tsx",
+      "category": "源码或脚本",
+      "bytes": 3785,
+      "sha256": "b181a640358bd91b827f7e3ba610036f24a976994d4d88b480471a167770a508"
+    },
+    {
+      "path": "src/app/components/ui/hover-card.tsx",
+      "category": "源码或脚本",
+      "bytes": 1537,
+      "sha256": "6ec1ef98aef3898ef3f8eb35e52c10add150d76cd041132d2520fe3016ecfe60"
+    },
+    {
+      "path": "src/app/components/ui/input-otp.tsx",
+      "category": "源码或脚本",
+      "bytes": 2282,
+      "sha256": "b15b03f71841b176baa6e0294a0790eea1ffe9264c55003fbbc9039d8457057b"
+    },
+    {
+      "path": "src/app/components/ui/input.tsx",
+      "category": "源码或脚本",
+      "bytes": 963,
+      "sha256": "cb82ffcd1a9accdf9b07edc8e976f43ad1c9cf91968ffd7639df5df14b7ad407"
+    },
+    {
+      "path": "src/app/components/ui/label.tsx",
+      "category": "源码或脚本",
+      "bytes": 614,
+      "sha256": "5ed157f039340cedaa59a888931db608667827170ae9538513a50ccf2ca65a9f"
+    },
+    {
+      "path": "src/app/components/ui/menubar.tsx",
+      "category": "源码或脚本",
+      "bytes": 8426,
+      "sha256": "1f0173397dac560a4748782bb595c956155a9360755667bee3d18c4a0f1179b1"
+    },
+    {
+      "path": "src/app/components/ui/navigation-menu.tsx",
+      "category": "源码或脚本",
+      "bytes": 6684,
+      "sha256": "df9f6e0c1d3fb1b265f8561ef00c98412f24a360a00cb7935b7c6f9a0d7513e6"
+    },
+    {
+      "path": "src/app/components/ui/pagination.tsx",
+      "category": "源码或脚本",
+      "bytes": 2709,
+      "sha256": "10bad2279ea5120ade645a1a834ed74f2471cde0fe7f3e9457fcb4918b7d0bc3"
+    },
+    {
+      "path": "src/app/components/ui/popover.tsx",
+      "category": "源码或脚本",
+      "bytes": 1641,
+      "sha256": "f14e16bebcfb1b605f6336d52153e43b76456c419930faea216d0ce2e3b1d3b7"
+    },
+    {
+      "path": "src/app/components/ui/progress.tsx",
+      "category": "源码或脚本",
+      "bytes": 743,
+      "sha256": "956cf4b485bcf57684caac10df2aa2a72387d0736d8f4cd1315c49ebd2da4615"
+    },
+    {
+      "path": "src/app/components/ui/radio-group.tsx",
+      "category": "源码或脚本",
+      "bytes": 1471,
+      "sha256": "ecaeebb62d064893c23e7242b796ff5834e2b430676b3eecb1b3d4bc413283c8"
+    },
+    {
+      "path": "src/app/components/ui/resizable.tsx",
+      "category": "源码或脚本",
+      "bytes": 2036,
+      "sha256": "7930ed39d1095de95193bb72ef046b8198647e1114d9a437aa1cd04c0975c5a8"
+    },
+    {
+      "path": "src/app/components/ui/scroll-area.tsx",
+      "category": "源码或脚本",
+      "bytes": 1649,
+      "sha256": "5bd9bb1d6909467b431283e96d2a9c83003bca1aa043d149dcfed8e81de51986"
+    },
+    {
+      "path": "src/app/components/ui/select.tsx",
+      "category": "源码或脚本",
+      "bytes": 6275,
+      "sha256": "6aaf2111952394fbb8c64a505af02d08da28cc25726d61a991daebe400772480"
+    },
+    {
+      "path": "src/app/components/ui/separator.tsx",
+      "category": "源码或脚本",
+      "bytes": 707,
+      "sha256": "54cc34fc3ef7e445948c5bccf7307efbb2c8f9e63db0fc68dd3fa8ee54dc9812"
+    },
+    {
+      "path": "src/app/components/ui/sheet.tsx",
+      "category": "源码或脚本",
+      "bytes": 4105,
+      "sha256": "8e1e064f92e2463bc7b8bb227a7c4d68d7464837c02d48ff75a87585d864c54c"
+    },
+    {
+      "path": "src/app/components/ui/sidebar.tsx",
+      "category": "源码或脚本",
+      "bytes": 21663,
+      "sha256": "24e197a06698ac0606e99b3ab9e7c31e9544e759eb929d22f37ea15391cae1c1"
+    },
+    {
+      "path": "src/app/components/ui/skeleton.tsx",
+      "category": "源码或脚本",
+      "bytes": 275,
+      "sha256": "7fd5d7f3ea479c3c1ae7be79bdbaf84c87647333768f70d396cd84580535d485"
+    },
+    {
+      "path": "src/app/components/ui/slider.tsx",
+      "category": "源码或脚本",
+      "bytes": 2006,
+      "sha256": "19dd9d8b758f41fa61967d1a0540ea34ed989727258d23eef9a50cdebcab805b"
+    },
+    {
+      "path": "src/app/components/ui/sonner.tsx",
+      "category": "源码或脚本",
+      "bytes": 571,
+      "sha256": "c5853f16cc11cb69e0115bab13eeabe7be5dad16fafd77b35cdfe4dbc64f0256"
+    },
+    {
+      "path": "src/app/components/ui/switch.tsx",
+      "category": "源码或脚本",
+      "bytes": 1182,
+      "sha256": "d4c744131c6161300510909aafe2c2cb6d819f2c7a8c2aeb75d4317004c7eff7"
+    },
+    {
+      "path": "src/app/components/ui/table.tsx",
+      "category": "源码或脚本",
+      "bytes": 2460,
+      "sha256": "e4ec7d3be042efd0fa363a57dd0e649a7831b86f975d4ec5192ebbfdd66e0f95"
+    },
+    {
+      "path": "src/app/components/ui/tabs.tsx",
+      "category": "源码或脚本",
+      "bytes": 1945,
+      "sha256": "933b8f421bd84b21a22e3fd11cd62fbf4fd8b6fb7252f42ea706b9cd29255051"
+    },
+    {
+      "path": "src/app/components/ui/textarea.tsx",
+      "category": "源码或脚本",
+      "bytes": 767,
+      "sha256": "6c3127c28ba1dda0428ba286a9e291c52ad95bfc8acd10518b262b71e470f3e7"
+    },
+    {
+      "path": "src/app/components/ui/toggle-group.tsx",
+      "category": "源码或脚本",
+      "bytes": 1920,
+      "sha256": "43e56c5487ed93a2e0d418dcf944a646c716b8c8c55d050fcda1d5cd1248cce6"
+    },
+    {
+      "path": "src/app/components/ui/toggle.tsx",
+      "category": "源码或脚本",
+      "bytes": 1565,
+      "sha256": "31f91bca26bed6bc884e3dbebe095046d4cf925b9d7676094721ac287d0b2135"
+    },
+    {
+      "path": "src/app/components/ui/tooltip.tsx",
+      "category": "源码或脚本",
+      "bytes": 1897,
+      "sha256": "2f3a8720fb4b75c6911450be73d0407e2a84bb5ea1ded28ccdbf955be62a0155"
+    },
+    {
+      "path": "src/app/components/ui/use-mobile.ts",
+      "category": "源码或脚本",
+      "bytes": 585,
+      "sha256": "738d8e4520edeca7caa2ca56a4923839e30be14a00fc32b5a770f5d5b451a63e"
+    },
+    {
+      "path": "src/app/components/ui/utils.ts",
+      "category": "源码或脚本",
+      "bytes": 169,
+      "sha256": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27"
+    },
+    {
+      "path": "src/app/shared.tsx",
+      "category": "源码或脚本",
+      "bytes": 61218,
+      "sha256": "35e7726aaaf15b29197d7daf6f64022d23b171339a32867aeab99eb15bbcf7f3"
+    },
+    {
+      "path": "src/imports/03d6ff67ae88e0a203adaf26f792a056.jpg",
+      "category": "二进制资源",
+      "bytes": 147003,
+      "sha256": "ff37c6df24ae342c18f5a3586f34618649ba1182f5d8bb01f5270ab1c55a3211",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/45488e34bfc56e8b1444893ebbd0bf3e.jpg",
+      "category": "二进制资源",
+      "bytes": 187777,
+      "sha256": "7da2b8125a672acaf49bd76d285a2073d35cdd7dbf8f26a58eb5cb0cd7a54e5c",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/65f7fd0e1c79f7b2fc1d696a450971ba.jpg",
+      "category": "二进制资源",
+      "bytes": 206124,
+      "sha256": "83156d9ef9162ed9a7d6b2b5213a5d58df667651646419f6389c6dfd64d23d09",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/8b4ac918418f19bd6d90072e469e0ebf.jpg",
+      "category": "二进制资源",
+      "bytes": 202384,
+      "sha256": "69ed738651aa08a2481b591cd2631e86d38592f1bc2d83d6ba611b6a03bb71fa",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/App.tsx",
+      "category": "源码或脚本",
+      "bytes": 105881,
+      "sha256": "bc5836227809579852ef095d6f27bea8166402d330dc7c4a6312ddf5444deb1e"
+    },
+    {
+      "path": "src/imports/b1e1605e86dac27e0ba3a3a93e292fd8.jpg",
+      "category": "二进制资源",
+      "bytes": 111526,
+      "sha256": "b24d74bc70a42b5273217c8853d07d29a32773ac9700a18c13242a498d35dab5",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/b23f93771aaee539607c9e67f4fc2676.jpg",
+      "category": "二进制资源",
+      "bytes": 260315,
+      "sha256": "9b380dd67f1cfa2f5215dcbaf4166c27f0f81c8a1262b192d8a94c9a276b4e97",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/c1a939f53b3c9718d688ddda1ea65e42.jpg",
+      "category": "二进制资源",
+      "bytes": 189118,
+      "sha256": "87e8e2c6312d8811d29c499f024c9f099f4d072a9a4a1aa7d94972221321c29a",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/f479fddc4a2a6eda30ff92632f8b1cbb.jpg",
+      "category": "二进制资源",
+      "bytes": 156550,
+      "sha256": "a916471d1046145c0d35fb2054243a4b43a48ea4a27ad649b787aa264ca445ee",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-1.png",
+      "category": "二进制资源",
+      "bytes": 56296,
+      "sha256": "b145c9374dd5c35c9b232f2a0600546bc1c4166bb5601e79be4944be292cf432",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-10.png",
+      "category": "二进制资源",
+      "bytes": 115370,
+      "sha256": "c3013ae192ecb486e3967e1767c3225d02583d2bdd1c23a39e0758f5cc8d9832",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-11.png",
+      "category": "二进制资源",
+      "bytes": 62040,
+      "sha256": "e52184bc8c2006a75536c31da8cc5d01eb09258947ddbc4284ea8baa295bed40",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-12.png",
+      "category": "二进制资源",
+      "bytes": 72320,
+      "sha256": "cf076117dcd5ecdb0b16dc7cba422b6e9f8ad6dc0330f25db7367cc9106279cf",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-13.png",
+      "category": "二进制资源",
+      "bytes": 52921,
+      "sha256": "397be3913d2f7a2ab4addb794617ebf306503e4c692b6c57736a1a0cfb849bc2",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-14.png",
+      "category": "二进制资源",
+      "bytes": 50187,
+      "sha256": "1fb4bd90bfacc1fef0585de6e177df19b8fe5fd94bc1f67d28d7119c6dde32a0",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-15.png",
+      "category": "二进制资源",
+      "bytes": 100658,
+      "sha256": "c184f0cf6a047b452feebb837485cfdc3188113abfc58124be7af3115ef7f31c",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-16.png",
+      "category": "二进制资源",
+      "bytes": 85994,
+      "sha256": "f5f65b773b6263d0087c97b13249793184ede85766e56be92b2ed459466c25e2",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-17.png",
+      "category": "二进制资源",
+      "bytes": 260823,
+      "sha256": "f2d9ccaa233b9de3d8969a1c3e026f7413362e30d692c83630220d6681cd1580",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-18.png",
+      "category": "二进制资源",
+      "bytes": 175670,
+      "sha256": "c1d2a236a4b5dc801f46922aa064e54e53313154b8472d1678a9c1ff5f5078a7",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-19.png",
+      "category": "二进制资源",
+      "bytes": 1384802,
+      "sha256": "42c193188e006ecd9f6cff766b319b6be83ebf7c575b6d0bee5f53cba5852330",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-2.png",
+      "category": "二进制资源",
+      "bytes": 506286,
+      "sha256": "3908979d0d8844201f4b3db157df7a2a010f1037a7b8166fe1c6cb219cd289fe",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-3.png",
+      "category": "二进制资源",
+      "bytes": 120476,
+      "sha256": "d67e9e1619f4e63f480ec5ec3825cda6be0bc3c21502fc4f75e7ed7a66495539",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-4.png",
+      "category": "二进制资源",
+      "bytes": 383340,
+      "sha256": "81c1868eb0b2fe375e28efea9e57feb0a09106ee9b0b3fb86ee5a184a8718c48",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-5.png",
+      "category": "二进制资源",
+      "bytes": 156767,
+      "sha256": "4224a4794d80acd472f74ce9e1dbeb6577e685dd6ffef3d92ddff5ccdf394b65",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-6.png",
+      "category": "二进制资源",
+      "bytes": 573142,
+      "sha256": "b43c888c8daee165a82b5b5443dadde99932f691fa70d895e065e66402c512c0",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-7.png",
+      "category": "二进制资源",
+      "bytes": 558951,
+      "sha256": "40c45ede03ccdd27e9818634efe4c4d405095256599ad6d3f988faaad98e655d",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-8.png",
+      "category": "二进制资源",
+      "bytes": 373090,
+      "sha256": "ea44bdcdfc9af2b64e9aa5fcaddafbb1850dff0c920eb7869013f0bdcd95b759",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image-9.png",
+      "category": "二进制资源",
+      "bytes": 245460,
+      "sha256": "1ea5b0125e61ec22fd147456f8d8d88e4d42aa6381d17c5b97ca2336d7e2a7c5",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/image.png",
+      "category": "二进制资源",
+      "bytes": 227130,
+      "sha256": "eac911dced6ff8e852214bc9b4733ac80192182ded0f8acdc40d040db0818454",
+      "mime": "image/png",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/main.tsx",
+      "category": "源码或脚本",
+      "bytes": 183,
+      "sha256": "31534914ad17a147a266479b0b43fa771e6b8b9e79c8d099333dbec3f73e547c"
+    },
+    {
+      "path": "src/imports/pasted_text/annotation-data.json",
+      "category": "配置",
+      "bytes": 13083,
+      "sha256": "a4d83fffb8d3f0e27d2ef1905185b2fad9458b54d8d8b9a3896e44df2d6f7243"
+    },
+    {
+      "path": "src/imports/pasted_text/annotation-data.ts",
+      "category": "源码或脚本",
+      "bytes": 11186,
+      "sha256": "041bcac11bea7831d11699314d7e07a9d4c9725ca2a090664fdd33a2c64ae334"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations-1.json",
+      "category": "配置",
+      "bytes": 16442,
+      "sha256": "1e8fe76d5b17e67c55b25f7f69b0175be3aebed7d3892bd7905a0004a643988e"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations-2.json",
+      "category": "配置",
+      "bytes": 18507,
+      "sha256": "9daa8fe90f1ee64ca25032326fd32d7b5c540670eeb424c02532e3d5651ffb2f"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations-3.json",
+      "category": "配置",
+      "bytes": 19917,
+      "sha256": "b4ff6dd9d109c57716f546d74f26e15fbeb1a72912f8a938b5c6e08a62cb16bc"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations-4.json",
+      "category": "配置",
+      "bytes": 22931,
+      "sha256": "807924e42685992a257dd3d27e404080d0d656163ab01ed15675d6ae762ce7b9"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations-5.json",
+      "category": "配置",
+      "bytes": 24291,
+      "sha256": "4a40f64e368c18c92e3b5f2b2e61916ad4a7fc7e94f7af003f69be9264bfae2b"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations.json",
+      "category": "配置",
+      "bytes": 13237,
+      "sha256": "6a4d709fd3e03f81387b2b031b05ce8b2c9553522e03abae13123477e2563c18"
+    },
+    {
+      "path": "src/imports/pasted_text/annotations.ts",
+      "category": "源码或脚本",
+      "bytes": 27146,
+      "sha256": "9166e08cac3f6a13425282dfe5da2c2ad11144134e7c1bca010b13800129df53"
+    },
+    {
+      "path": "src/imports/pasted_text/pasted-attachment.txt",
+      "category": "其他文本",
+      "bytes": 22077,
+      "sha256": "9bd716da5b524842a60d81fcf2a875af3262aa0817bfc764151fa7bbee2fe4dc"
+    },
+    {
+      "path": "src/imports/pasted_text/prototype-annotations.ts",
+      "category": "源码或脚本",
+      "bytes": 22931,
+      "sha256": "807924e42685992a257dd3d27e404080d0d656163ab01ed15675d6ae762ce7b9"
+    },
+    {
+      "path": "src/imports/pasted_text/report-annotations.ts",
+      "category": "源码或脚本",
+      "bytes": 10044,
+      "sha256": "d6846410a5ff7b7c2112a0cf03a4239519001906365ebd25d5415ee55593fbce"
+    },
+    {
+      "path": "src/imports/wecom-temp-185952-d78667da00a095746615e273465e889e.jpg",
+      "category": "二进制资源",
+      "bytes": 185952,
+      "sha256": "d69c30e090935251b04d89ff60954fedd1414563d7d29ab787b6261a54c8344c",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/imports/wecom-temp-253953-939440d93ce1cea1b76176843f9ae8b5.jpg",
+      "category": "二进制资源",
+      "bytes": 253953,
+      "sha256": "5a9ff6b5cbea8bef1ebc0234718ba2ef81aea3c4664046fe20aaf9deac30e060",
+      "mime": "image/jpeg",
+      "literal_references": [],
+      "reference_note": "在导出文本中未检出按文件名直接引用；不排除动态引用。"
+    },
+    {
+      "path": "src/main.tsx",
+      "category": "源码或脚本",
+      "bytes": 243,
+      "sha256": "dfed3c6d5c27da0a9abfdee4c9d195aeadf99645e0308f64cf6762e5fbd28d36"
+    },
+    {
+      "path": "src/styles/fonts.css",
+      "category": "样式",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/styles/globals.css",
+      "category": "样式",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/styles/index.css",
+      "category": "样式",
+      "bytes": 72,
+      "sha256": "9cf0c73c5a7251c9e1f087665c7936fb39a0ee7641cae20cd4b18955a32ed099"
+    },
+    {
+      "path": "src/styles/tailwind.css",
+      "category": "样式",
+      "bytes": 98,
+      "sha256": "c7dddb734b0c9e3cfaa6698cd725f018b8a5e41f847ae42fd9b0269d44ee9ff4"
+    },
+    {
+      "path": "src/styles/theme.css",
+      "category": "样式",
+      "bytes": 5448,
+      "sha256": "bbebb4cd280d5c3a3e808233670b18e7ce72c08da66823522d2b5ca3166acde7"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "category": "源码或脚本",
+      "bytes": 38,
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "tsconfig.json",
+      "category": "配置",
+      "bytes": 648,
+      "sha256": "3bae9439d1cce690e2044892672e2264e0221036e78e85de28cc9bc273e3975c"
+    },
+    {
+      "path": "vite.config.ts",
+      "category": "配置",
+      "bytes": 618,
+      "sha256": "ecb3ebfc792deae79d73988152a7a9f9ae302d22b647279876c3b2704b084525"
+    },
+    {
+      "path": "vite.figma.config.ts",
+      "category": "配置",
+      "bytes": 16614,
+      "sha256": "a0ee07e5d9cea68e9d033ce94621c9c49987457b2307f80d432c02667782edf6"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "src/app/DistributorOrderView.tsx": {
+    "before": "34f740f6173582b598146930210c74ef3f97e2ef23e6e1005837a9234547e514",
+    "after": "1eafdd08be947cedbaadfc0a5f99f1406ba3886a9145c056aed0fbc233036c37"
+  },
+  "src/app/DistOrderApprovalView.tsx": {
+    "before": "88c38162230f83d11b999931a41a20fa9ee2556be828025db6b75fb8037894c1",
+    "after": "022f5253f38dd78b646ba7f242d8df4128726ffe397695a66ecc251a0028ca16"
+  },
+  "src/app/MobileVisitView.tsx": {
+    "before": "91c4f16918eb53a7dee6f6c5975d70458118231cb8478cfba7465165038955f2",
+    "after": "55e1a36a5f77755fa564ae6f08f04a99b5a71164616e5c39d5864bd80a641458"
+  },
+  "src/app/MiniDealerAppView.tsx": {
+    "before": "8478ecac751b4261004d2c4df8f77133e9347192182ea923a74eb629f83d0cc8",
+    "after": "30ec9591c0474a4a007db7769275b6cf771efb1ec2bfb672ab952002012e5011"
+  },
+  "src/app/MiniDistReview.tsx": {
+    "before": null,
+    "after": "b335172a8a417838152dacc3c125a6878b7f650ac2a3b0cd5674b1998bf58857"
+  },
+  "src/app/VisitDistOrders.tsx": {
+    "before": null,
+    "after": "fa0a97cc069ba60da6df2deae16a24aa144bcd1549a04a2ad6ed5bd875287e5a"
+  }
+}

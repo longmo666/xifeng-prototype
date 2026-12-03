@@ -1,0 +1,9 @@
+经销商小程序 · 渠道分销商审核 · 实际发货经销商
+BASELINE: rg -F 'setShip(o.shipper?.code ?? o.distributor.code)' review/v9/MiniDistReview.v8.txt
+V8 打开审核单时回填已有发货方或本方编码。
+MODIFIED: pnpm run build（退出码 0）；Chrome / Playwright：样例 0121，富平 → 任丘 → 退回富平 → 本方发货。
+PASS: cancel, required, delegate, return, reselect, self-ship
+ROLLBACK: 在 V9 文件的临时副本上运行 review/v9/ROLLBACK.sh <副本路径>；预期输出 V8 restored，cmp 与 V8 源文件相同。
+改动: src/app/MiniDistReview.tsx
+差异: review/v9/v8-to-v9.diff
+校验: review/v9/v9.sha256

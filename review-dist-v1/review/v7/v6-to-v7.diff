@@ -1,0 +1,59 @@
+--- review/v7/VisitDistOrders.v6.txt	2026-12-03 03:00:00
++++ src/app/VisitDistOrders.tsx	2026-12-03 03:00:35
+@@ -32,7 +32,7 @@
+ function Field({ name, children, req }: { name: string; children?: React.ReactNode; req?: boolean }) {
+   return <div className="flex items-start justify-between gap-3 border-b border-gray-100 py-2.5 last:border-0"><span className="shrink-0 text-gray-500">{req && <i className="mr-0.5 text-red-500">*</i>}<A>{name}</A></span><div className="min-w-0 flex-1 break-words text-right">{children || "—"}</div></div>;
+ }
+-type Picker = "渠道分销商" | "分销商" | "商品";
++type Picker = "渠道分销商" | "购货经销商" | "商品";
+ export function VisitDistOrders({ actor, onExit }: { actor: string; onExit: () => void }) {
+   const orders = useDistOrders().filter(o => o.logs.some(l => l.action === "提交" && l.user === actor));
+   const [page, go] = useState<"list" | "edit" | "view" | "log">("list");
+@@ -58,7 +58,7 @@
+   };
+   const submit = () => {
+     const { dealer, distributor } = d;
+-    if (!distributor || !d.channel || !dealer || !d.address.trim() || !d.lines.length || !d.images.length) return error("请补齐渠道分销商、渠道、分销商、收货地址、商品与图片");
++    if (!distributor || !d.channel || !dealer || !d.address.trim() || !d.lines.length || !d.images.length) return error("请补齐购货经销商、渠道分销商、渠道、收货地址、商品与图片");
+     if (d.lines.some(l => !Number.isSafeInteger(l.qty) || l.qty < 1 || l.qty > l.stock)) return error("商品数量须为正整数，且不能超过库存");
+     const t = nowStr(), day = t.slice(0, 10).replaceAll("-", ""), suffix = String(Date.now()).slice(-8);
+     const orderedAt = drafts.get(id)?.orderedAt ?? t;
+@@ -68,10 +68,10 @@
+   const back = () => { if (pick) setPick(undefined); else if (page === "list") onExit(); else if (editing && dirty) setDiscard(true); else go("list"); };
+   const field = (name: string, key: "address" | "contact" | "phone" | "remark", req = false) => <Field name={name} req={req}>{editing ? <input aria-label={name} className={ctl} value={d[key]} placeholder="请输入" onChange={e => patch({ [key]: e.target.value })} /> : form[key]}</Field>;
+   const choose = (kind: Picker, value?: string) => editing ? <button className="inline-flex items-center gap-1 text-[#0a6cff]" onClick={() => openPick(kind)} aria-label={`选择${kind}`}>{value || "请选择"}<ChevronRight size={14} /></button> : value;
+-  const rows = pick === "渠道分销商" ? master.distributors : pick === "分销商" ? master.buyers : master.products;
++  const rows = pick === "渠道分销商" ? master.distributors : pick === "购货经销商" ? master.buyers : master.products;
+   const select = (code: string) => {
+     if (pick === "渠道分销商") patch({ distributor: master.distributors.find(x => x.code === code) });
+-    else if (pick === "分销商") { const dealer = master.buyers.find(x => x.code === code)!; patch({ dealer, address: master.fullAddr(dealer), contact: dealer.owner, phone: dealer.phone }); }
++    else if (pick === "购货经销商") { const dealer = master.buyers.find(x => x.code === code)!; patch({ dealer, address: master.fullAddr(dealer), contact: dealer.owner, phone: dealer.phone }); }
+     else if (!d.lines.some(l => l.code === code)) patch({ lines: [...d.lines, master.line(code, 1)] });
+     setPick(undefined);
+   };
+@@ -97,10 +97,11 @@
+         <select aria-label="订单状态" className="h-9 bg-transparent" value={filter} onChange={e => setFilter(e.target.value)}>{["全部","暂存","待审批","待发货","已发货","已完成","已关闭"].map(v => <option key={v}>{v}</option>)}</select>
+         <label className="flex min-w-0 flex-1 items-center gap-2 rounded bg-gray-50 px-2 text-gray-500"><Search size={15}/><input type="search" aria-label="查询分销订单" placeholder="搜经销商、产品或订单编码" className="h-9 w-0 flex-1 bg-transparent" value={keyword} onChange={e=>setKeyword(e.target.value)}/></label></div>
+       <div className="flex-1 overflow-auto p-3">{cards.map(r => <article key={r.code} className="mb-2 rounded-lg bg-white px-3.5 py-3">
+-        <div className="flex items-start justify-between gap-2"><div className="min-w-0"><span className="block text-xs text-gray-500"><A>渠道分销商名称</A></span><b className="break-words text-[15px]">{r.data.distributor?.name || "未选择渠道分销商"}</b></div><span className="shrink-0 rounded border border-blue-100 px-2 text-xs leading-5 text-blue-700">{r.status}<AnnTag name="订单状态"/></span></div>
++        <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{r.data.dealer?.name || "未选择购货经销商"}</h3><span className="text-xs text-gray-500"><A>购货经销商</A>{r.data.dealer && <> · {r.data.dealer.code}</>}</span></div><span className="shrink-0 rounded border border-blue-100 px-2 text-xs leading-5 text-blue-700">{r.status}<AnnTag name="订单状态"/></span></div>
+         <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 text-[13px] leading-5">
+-          {([["渠道分销商编码",r.data.distributor?.code],["渠道",r.data.channel],["分销商",r.data.dealer?.name],["订单编码",r.code],["下单时间",r.time],["备注",r.data.remark]] as const).map(([k,v])=><React.Fragment key={k}><dt className="text-gray-500"><A>{k}</A></dt><dd className="break-words tabular-nums">{v || "—"}</dd></React.Fragment>)}
+-          {r.status !== "暂存" && <><dt className="text-gray-500"><A>实际发货经销商</A></dt><dd className="min-w-0 break-words">{r.shipper ? <>{r.shipper.name}<small className="block text-gray-500">{r.shipper.code}<AnnTag name="实际发货经销商编码"/></small></> : "尚未指定"}</dd></>}
++          <dt className="text-gray-500"><A>渠道分销商</A></dt><dd className="break-words">{r.data.distributor?.name || "尚未选择"}{r.data.distributor && <small className="block text-gray-500">{r.data.distributor.code}<AnnTag name="渠道分销商编码"/></small>}</dd>
++          <dt className="text-gray-500"><A>实际发货经销商</A></dt><dd className="min-w-0 break-words">{r.shipper ? <>{r.shipper.name}<small className="block text-gray-500">{r.shipper.code}<AnnTag name="实际发货经销商编码"/></small></> : "尚未指定"}</dd>
++          {([["渠道",r.data.channel],["订单编码",r.code],["下单时间",r.time],["备注",r.data.remark]] as const).map(([k,v])=><React.Fragment key={k}><dt className="text-gray-500"><A>{k}</A></dt><dd className="break-words tabular-nums">{v || "—"}</dd></React.Fragment>)}
+         </dl><div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2"><span><A>订单金额</A>　¥{money(total(r.data))}</span><div className="ml-auto flex gap-2">
+           {r.status !== "暂存" && <button onClick={() => {setId(r.code); go("log");}} className="inline-flex items-center gap-1 rounded border border-blue-200 px-2 py-1 text-blue-700"><History size={14}/>流程日志</button>}
+           <button onClick={r.open} className="rounded border border-blue-200 px-3 py-1 text-blue-700">{r.status === "暂存" ? "编辑" : "查看"}</button></div></div>
+@@ -121,9 +122,9 @@
+         </li>)}</ol> : <p className="text-center text-gray-500">暂无流程记录</p>}
+     </div> :
+     <><div key={`${page}-${id}`} className="min-h-0 flex-1 overflow-auto pt-3">
++      <Section title="购货经销商信息"><Field name="购货经销商名称" req>{choose("购货经销商", form.dealer?.name)}</Field><Field name="购货经销商编码">{form.dealer?.code}</Field><Field name="所属公司主体">{o?.subject ?? (form.dealer && master.subjectOf(form.dealer))}</Field><Field name="所属分公司">{form.dealer?.branch}</Field>{field("收货地址","address",true)}{field("姓名","contact")}{field("电话","phone")}</Section>
+       <Section title="渠道分销商信息"><Field name="渠道分销商名称" req>{choose("渠道分销商", form.distributor?.name)}</Field><Field name="渠道分销商编码">{form.distributor?.code}</Field><Field name="渠道" req>{editing ? <select aria-label="渠道" className={ctl} value={d.channel} onChange={e => patch({channel:e.target.value})}><option value="">请选择</option>{master.channels.map(c => <option key={c}>{c}</option>)}</select> : form.channel}</Field></Section>
+       {page === "view" && o && <Section title="发货信息"><Field name="实际发货经销商">{o.shipper?.name ?? "尚未指定"}</Field>{o.shipper && <Field name="实际发货经销商编码">{o.shipper.code}</Field>}</Section>}
+-      <Section title="分销商信息"><Field name="分销商名称" req>{choose("分销商", form.dealer?.name)}</Field><Field name="分销商编码">{form.dealer?.code}</Field><Field name="所属公司主体">{o?.subject ?? (form.dealer && master.subjectOf(form.dealer))}</Field><Field name="所属分公司">{form.dealer?.branch}</Field>{field("收货地址","address",true)}{field("姓名","contact")}{field("电话","phone")}</Section>
+       <section aria-label="商品信息" className="mx-2 mb-3 rounded-lg border border-gray-200 bg-white px-3">
+         <div className="flex min-h-10 items-center justify-between border-b border-gray-100">
+           <h3 className="text-[15px] font-semibold"><A>商品信息</A></h3>

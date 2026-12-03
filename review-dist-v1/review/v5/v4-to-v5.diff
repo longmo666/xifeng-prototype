@@ -1,0 +1,93 @@
+--- review/v5/VisitDistOrders.v4.txt	2026-12-03 02:53:55
++++ src/app/VisitDistOrders.tsx	2026-12-03 02:54:29
+@@ -1,5 +1,5 @@
+ import React, { useState } from "react";
+-import { ChevronLeft, ChevronRight, ClipboardList, Plus, Search, Trash2 } from "lucide-react";
++import { ChevronLeft, ChevronRight, ClipboardList, History, Plus, Search, Trash2, UserRound } from "lucide-react";
+ import { A, AnnTag, SubAnn } from "./WebFilterBar";
+ import { distOrderMaster as master, distOrderStore, money, useDistOrders, type Order } from "./DistributorOrderView";
+ import { nowStr } from "./LogReport";
+@@ -35,7 +35,7 @@
+ type Picker = "渠道分销商" | "分销商" | "商品";
+ export function VisitDistOrders({ actor, onExit }: { actor: string; onExit: () => void }) {
+   const orders = useDistOrders().filter(o => o.logs.some(l => l.action === "提交" && l.user === actor));
+-  const [page, go] = useState<"list" | "edit" | "view">("list");
++  const [page, go] = useState<"list" | "edit" | "view" | "log">("list");
+   const [id, setId] = useState("");
+   const [d, setD] = useState<Draft>(blank);
+   const [pick, setPick] = useState<Picker>();
+@@ -45,7 +45,7 @@
+   const [keyword, setKeyword] = useState("");
+   const [discard, setDiscard] = useState(false);
+   const [dirty, setDirty] = useState(false);
+-  const o = page === "view" ? orders.find(x => x.code === id) : undefined;
++  const o = page === "view" || page === "log" ? orders.find(x => x.code === id) : undefined;
+   const form = o ?? d;
+   const editing = page === "edit";
+   const patch = (v: Partial<Draft>) => { setD(x => ({ ...x, ...v })); error(""); setDirty(true); };
+@@ -78,8 +78,8 @@
+   const ownDrafts = [...drafts].filter(([, x]) => x.actor === actor).reverse();
+   const needle = keyword.trim().toLowerCase();
+   const cards = [
+-    ...ownDrafts.map(([code,x]) => ({code, data:x.data, time:x.orderedAt, status:"暂存", open:() => edit(code)})),
+-    ...orders.map(x => ({code:x.code, data:x, time:orderTime(x), status:x.status, open:() => {setId(x.code); go("view");}})),
++    ...ownDrafts.map(([code,x]) => ({code, data:x.data, shipper:undefined, time:x.orderedAt, status:"暂存", open:() => edit(code)})),
++    ...orders.map(x => ({code:x.code, data:x, shipper:x.shipper, time:orderTime(x), status:x.status, open:() => {setId(x.code); go("view");}})),
+   ].filter(({status, code, data}) => {
+     if (filter !== "全部" && filter !== status) return false;
+     if (!needle) return true;
+@@ -89,8 +89,7 @@
+       || data.lines.some(line => matches(line.name) || matches(line.code));
+   })
+    .sort((a,b) => b.time.localeCompare(a.time));
+-  const displayedTime = o ? orderTime(o) : drafts.get(id)?.orderedAt;
+-  const title = pick ? `选择${pick}` : page === "list" ? "分销订单" : editing ? id ? "编辑分销订单" : "新增分销订单" : "分销订单详情";
++  const title = pick ? `选择${pick}` : page === "list" ? "分销订单" : page === "log" ? "流程日志" : editing ? id ? "编辑分销订单" : "新增分销订单" : "分销订单详情";
+   return <SubAnn name="分销下单"><div className="relative flex min-h-0 flex-1 flex-col bg-[#f2f3f5] text-[13px] text-gray-900">
+     <header className="relative shrink-0 bg-[#0a6cff] py-2.5 text-center text-[17px] font-semibold text-white"><button aria-label="返回" className="absolute left-2 p-0.5" onClick={back}><ChevronLeft size={23}/></button>{title}</header>
+     {pick ? <><label className="m-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2"><Search size={15}/><input autoFocus aria-label="搜索" placeholder="搜索名称或编码" value={query} onChange={e => search(e.target.value)} /></label><div className="min-h-0 overflow-auto bg-white">{rows.filter(r => `${r.code}${r.name}`.toLowerCase().includes(query.trim().toLowerCase())).map(r => <button key={r.code} disabled={pick === "商品" && d.lines.some(l => l.code === r.code)} onClick={() => select(r.code)} className="block w-full border-b border-gray-100 px-4 py-3 text-left disabled:opacity-40">{r.name}<small className="block text-gray-500">{r.code}</small></button>)}{!rows.some(r => `${r.code}${r.name}`.toLowerCase().includes(query.trim().toLowerCase())) && <p className="p-8 text-center text-gray-500">暂无匹配结果</p>}</div></> :
+@@ -101,10 +100,26 @@
+         <div className="flex items-start justify-between gap-2"><b className="min-w-0 break-words text-[15px]">{r.data.distributor?.name || "未选择渠道分销商"}<AnnTag name="渠道分销商名称"/></b><span className="shrink-0 rounded border border-blue-100 px-2 text-xs leading-5 text-blue-700">{r.status}<AnnTag name="订单状态"/></span></div>
+         <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 text-[13px] leading-5">
+           {([["分销商",r.data.dealer?.name],["订单编码",r.code],["产品数量（瓶）",r.data.lines.reduce((sum,l)=>sum+l.qty,0)],["下单时间",r.time],["备注",r.data.remark]] as const).map(([k,v])=><React.Fragment key={k}><dt className="text-gray-500"><A>{k}</A></dt><dd className="break-words tabular-nums">{v ?? "—"}{v === "" && "—"}</dd></React.Fragment>)}
+-        </dl><div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2"><span><A>订单金额</A>　¥{money(total(r.data))}</span><button onClick={r.open} className="rounded border border-blue-200 px-3 py-1 text-blue-700">{r.status === "暂存" ? "编辑" : "查看"}</button></div>
++          {r.status !== "暂存" && <><dt className="text-gray-500"><A>实际发货经销商</A></dt><dd className="min-w-0 break-words">{r.shipper ? <>{r.shipper.name}<small className="block text-gray-500">{r.shipper.code}<AnnTag name="实际发货经销商编码"/></small></> : "尚未指定"}</dd></>}
++        </dl><div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2"><span><A>订单金额</A>　¥{money(total(r.data))}</span><div className="ml-auto flex gap-2">
++          {r.status !== "暂存" && <button onClick={() => {setId(r.code); go("log");}} className="inline-flex items-center gap-1 rounded border border-blue-200 px-2 py-1 text-blue-700"><History size={14}/>流程日志</button>}
++          <button onClick={r.open} className="rounded border border-blue-200 px-3 py-1 text-blue-700">{r.status === "暂存" ? "编辑" : "查看"}</button></div></div>
+       </article>)}
+       {!cards.length && <div className="flex flex-col items-center gap-3 py-24 text-gray-400"><ClipboardList size={34}/><p>暂无匹配的分销订单</p></div>}</div>
+       <footer className="bg-white p-3"><button className={`${button} flex w-full items-center justify-center gap-1`} onClick={() => edit()}><Plus size={16}/>新增分销订单</button></footer></> :
++    page === "log" ? <div className="min-h-0 flex-1 overflow-auto bg-white px-4 py-5">
++      {o?.logs.length ? <ol aria-label="订单流程记录">{[...o.logs].reverse().map((l,i) =>
++        <li key={i} className="relative flex gap-3 pb-5 last:pb-0">
++          {i < o.logs.length-1 && <span aria-hidden className="absolute bottom-0 left-[11px] top-5 w-px bg-blue-200"/>}
++          <span className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-600"><UserRound size={15}/></span>
++          <div className="min-w-0 flex-1 break-words"><b>{l.node}</b><span className="ml-2 text-blue-700">{l.action === "提交" ? "发起流程" : l.action === "待审批" ? "待处理" : l.action}</span>
++            <p className="mt-1">{l.action === "提交" ? "发起人" : "审批人"}：{l.user}</p>
++            {l.time && <time className="text-xs text-gray-500">{l.time}</time>}
++            {l.action === "待审批" && <p className="text-xs text-blue-700">当前待办节点</p>}
++            {l.remark && <p className="mt-1 text-gray-600">{l.remark}</p>}
++          </div>
++        </li>)}</ol> : <p className="text-center text-gray-500">暂无流程记录</p>}
++    </div> :
+     <><div key={`${page}-${id}`} className="min-h-0 flex-1 overflow-auto pt-3">
+       <Section title="渠道分销商信息"><Field name="渠道分销商名称" req>{choose("渠道分销商", form.distributor?.name)}</Field><Field name="渠道分销商编码">{form.distributor?.code}</Field><Field name="渠道" req>{editing ? <select aria-label="渠道" className={ctl} value={d.channel} onChange={e => patch({channel:e.target.value})}><option value="">请选择</option>{master.channels.map(c => <option key={c}>{c}</option>)}</select> : form.channel}</Field></Section>
+       <Section title="分销商信息"><Field name="分销商名称" req>{choose("分销商", form.dealer?.name)}</Field><Field name="分销商编码">{form.dealer?.code}</Field><Field name="所属公司主体">{o?.subject ?? (form.dealer && master.subjectOf(form.dealer))}</Field><Field name="所属分公司">{form.dealer?.branch}</Field>{field("收货地址","address",true)}{field("姓名","contact")}{field("电话","phone")}</Section>
+@@ -125,7 +140,7 @@
+             <div className="mt-1 grid grid-cols-2 items-center gap-x-2 gap-y-1 text-xs leading-5 text-gray-700">
+               <span><A>单价</A>：¥{money(l.price)}</span><span className="break-words"><A>规格</A>：{l.spec}</span>
+               <span><A>数量</A>：{editing ? <input aria-label="数量" type="number" min={1} max={l.stock} value={l.qty || ""} className="h-6 w-14 rounded border border-gray-300 px-1 text-center" onChange={e => patch({lines:d.lines.map(x=>x.code===l.code ? {...x,qty:Number(e.target.value)}:x)})}/> : l.qty} 瓶</span><span><A>库存</A>：{l.stock} 瓶</span>
+-              <span><A>已上账数量</A>：{l.posted} 瓶</span><span className="font-medium text-gray-900"><A>总价</A>：¥{money(l.qty*l.price)}</span>
++              <span className="col-span-2 text-right font-medium text-gray-900"><A>总价</A>：¥{money(l.qty*l.price)}</span>
+             </div>
+           </li>)}
+         </ol>
+@@ -134,7 +149,6 @@
+       </section>
+       <Section title="随单资料">{field("备注","remark")}<Field name="图片" req>{form.images.map(n=><div key={n}>{n} {editing && <button aria-label={`移除${n}`} onClick={()=>patch({images:d.images.filter(x=>x!==n)})}>×</button>}</div>)}{editing ? <label className="cursor-pointer text-blue-600">添加图片<input className="sr-only" type="file" accept="image/*" multiple onChange={e=>{const files=Array.from(e.target.files??[]); if(files.some(f=>!f.type.startsWith("image/"))) return error("请选择图片文件"); patch({images:[...new Set([...d.images,...files.map(f=>f.name)])]});e.target.value="";}}/></label> : !form.images.length && "—"}</Field>
+       <Field name="附件">{form.attachment || (!editing && "—")}{editing && <><label className="ml-2 cursor-pointer text-blue-600">{d.attachment?"更换附件":"添加附件"}<input className="sr-only" type="file" accept=".doc,.docx,.pdf" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f && /\.(pdf|docx?)$/i.test(f.name) && f.size<=100*1024*1024) patch({attachment:f.name});else if(f) error("附件须为 PDF 或 Word，且不超过 100 MB");}}/></label>{d.attachment && <button aria-label="移除附件" className="ml-2" onClick={()=>patch({attachment:""})}>×</button>}</>}</Field></Section>
+-      <Section title="订单与审批"><Field name="订单编码">{id || "暂存或提交后生成"}</Field><Field name="订单生成日期">{displayedTime?.slice(0,10) ?? "暂存或提交后生成"}</Field><Field name="下单时间">{displayedTime ?? "暂存或提交后生成"}</Field><Field name="订单状态">{o?.status ?? (id ? "暂存" : "未保存")}</Field><Field name="审批状态">{o?.approval ?? "未提交"}</Field><Field name="当前节点">{o?.node ?? (o ? "已结束" : "未发起")}</Field><Field name="流程编码">{o?.flowCode ?? "提交后生成"}</Field><Field name="实际发货经销商">{o?.shipper?.name ?? "待审批指定"}</Field><Field name="实际发货经销商编码">{o?.shipper?.code}</Field><Field name="是否生成大商预算日志">{o?.budgetLog ?? "否"}</Field><Field name="审批意见">{o?.opinion}</Field><Field name="审批流程">{o ? o.logs.map((l,i)=><div className="mb-2" key={i}>{l.node} · {l.action}<small className="block text-gray-500">{l.user} {l.time}</small>{l.remark}</div>) : "未发起"}</Field></Section>
+     </div>{editing && <footer className="shrink-0 border-t border-gray-100 bg-white p-3">{err && <p role="alert" className="mb-2 text-red-600">{err}</p>}<div className="flex items-center gap-2"><b className="flex-1">¥{money(total(d))}</b><button className="rounded-lg border px-3 py-2" onClick={save}>暂存</button><button className={button} onClick={submit}>提交订单</button></div></footer>}</>}
+     {discard && <div className="absolute inset-0 z-10 grid place-items-center bg-black/40 p-5"><div role="dialog" className="rounded-lg bg-white p-5"><b>放弃未保存的修改？</b><div className="mt-4 flex gap-4"><button onClick={()=>setDiscard(false)}>继续编辑</button><button className="text-blue-600" onClick={()=>{setDiscard(false); go("list");}}>放弃修改</button></div></div></div>}
+   </div></SubAnn>;

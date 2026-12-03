@@ -1,0 +1,17 @@
+--- ../figma-make-crm/src/app/MiniDealerAppView.tsx	2026-12-03 03:18:01
++++ src/app/MiniDealerAppView.tsx	2026-12-03 03:21:10
+@@ -826,14 +826,6 @@
+             <li>· 服务中心点「我的订单」进入订单列表，点「合同」进入合同列表，按 全部 / 待生效 / 生效 / 失效 筛选并查看详情</li>
+             <li>· 服务中心点「地址管理」进入地址列表：可新增、变更、查看详情、流程日志与操作日志，返回回到服务中心</li>
+           </ul>
+-          <div className="mt-5 rounded-xl border border-dashed border-[#e8b4ae] bg-white/70 p-3">
+-            <div className="text-[12px] font-semibold text-neutral-800">演示：配额池（红西凤1952）</div>
+-            <div className="mt-1.5 text-[12px] text-neutral-600">可用配额 <b className="text-neutral-900">{pool.available}</b> 盒 · 可拆入配额内 <b className="text-neutral-900">{pool.usable}</b> 盒</div>
+-            <div className="mt-2.5 flex gap-2">
+-              <button onClick={() => { setPool((q) => ({ available: Math.max(0, q.available - 20), usable: Math.max(0, q.usable - 20) })); flash("配额池额度已变化"); }} className="rounded-full border border-[#e8423b] px-3 py-1 text-[11px] text-[#e8423b]">模拟其他订单占用 20 盒</button>
+-              <button onClick={() => setPool(INITIAL_QUOTA)} className="rounded-full border border-neutral-300 px-3 py-1 text-[11px] text-neutral-600">重置</button>
+-            </div>
+-          </div>
+         </div>
+       </div>
+     </main>

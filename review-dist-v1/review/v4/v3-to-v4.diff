@@ -1,0 +1,27 @@
+--- review/v4/VisitDistOrders.v3.txt	2026-12-03 02:51:48
++++ src/app/VisitDistOrders.tsx	2026-12-03 02:52:02
+@@ -80,7 +80,14 @@
+   const cards = [
+     ...ownDrafts.map(([code,x]) => ({code, data:x.data, time:x.orderedAt, status:"暂存", open:() => edit(code)})),
+     ...orders.map(x => ({code:x.code, data:x, time:orderTime(x), status:x.status, open:() => {setId(x.code); go("view");}})),
+-  ].filter(r => (filter === "全部" || filter === r.status) && [r.code,r.data.dealer?.name,r.data.distributor?.name,r.data.remark].some(v => v?.toLowerCase().includes(needle)))
++  ].filter(({status, code, data}) => {
++    if (filter !== "全部" && filter !== status) return false;
++    if (!needle) return true;
++    const matches = (value?: string) => value?.toLowerCase().includes(needle);
++    return [code, data.dealer?.name, data.dealer?.code, data.distributor?.name,
++      data.distributor?.code, data.remark].some(matches)
++      || data.lines.some(line => matches(line.name) || matches(line.code));
++  })
+    .sort((a,b) => b.time.localeCompare(a.time));
+   const displayedTime = o ? orderTime(o) : drafts.get(id)?.orderedAt;
+   const title = pick ? `选择${pick}` : page === "list" ? "分销订单" : editing ? id ? "编辑分销订单" : "新增分销订单" : "分销订单详情";
+@@ -89,7 +96,7 @@
+     {pick ? <><label className="m-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2"><Search size={15}/><input autoFocus aria-label="搜索" placeholder="搜索名称或编码" value={query} onChange={e => search(e.target.value)} /></label><div className="min-h-0 overflow-auto bg-white">{rows.filter(r => `${r.code}${r.name}`.toLowerCase().includes(query.trim().toLowerCase())).map(r => <button key={r.code} disabled={pick === "商品" && d.lines.some(l => l.code === r.code)} onClick={() => select(r.code)} className="block w-full border-b border-gray-100 px-4 py-3 text-left disabled:opacity-40">{r.name}<small className="block text-gray-500">{r.code}</small></button>)}{!rows.some(r => `${r.code}${r.name}`.toLowerCase().includes(query.trim().toLowerCase())) && <p className="p-8 text-center text-gray-500">暂无匹配结果</p>}</div></> :
+     page === "list" ? <><div className="flex items-center gap-3 bg-white px-3 py-2">
+         <select aria-label="订单状态" className="h-9 bg-transparent" value={filter} onChange={e => setFilter(e.target.value)}>{["全部","暂存","待审批","待发货","已发货","已完成","已关闭"].map(v => <option key={v}>{v}</option>)}</select>
+-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded bg-gray-50 px-2 text-gray-500"><Search size={15}/><input type="search" aria-label="查询分销订单" placeholder="输入单号、客户或备注" className="h-9 w-0 flex-1 bg-transparent" value={keyword} onChange={e=>setKeyword(e.target.value)}/></label></div>
++        <label className="flex min-w-0 flex-1 items-center gap-2 rounded bg-gray-50 px-2 text-gray-500"><Search size={15}/><input type="search" aria-label="查询分销订单" placeholder="搜经销商、产品或订单编码" className="h-9 w-0 flex-1 bg-transparent" value={keyword} onChange={e=>setKeyword(e.target.value)}/></label></div>
+       <div className="flex-1 overflow-auto p-3">{cards.map(r => <article key={r.code} className="mb-2 rounded-lg bg-white px-3.5 py-3">
+         <div className="flex items-start justify-between gap-2"><b className="min-w-0 break-words text-[15px]">{r.data.distributor?.name || "未选择渠道分销商"}<AnnTag name="渠道分销商名称"/></b><span className="shrink-0 rounded border border-blue-100 px-2 text-xs leading-5 text-blue-700">{r.status}<AnnTag name="订单状态"/></span></div>
+         <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 text-[13px] leading-5">

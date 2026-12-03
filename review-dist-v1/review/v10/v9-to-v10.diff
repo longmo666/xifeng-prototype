@@ -1,0 +1,352 @@
+--- review/v10/baseline/DistOrderApprovalView.tsx	2026-12-03 03:10:55
++++ src/app/DistOrderApprovalView.tsx	2026-12-03 03:12:27
+@@ -1,7 +1,7 @@
+ import { useState } from "react";
+-import { Eye, FileCheck2 } from "lucide-react";
++import { Eye, FileCheck2, RotateCcw } from "lucide-react";
+ import { A, AnnPage, ExportButton, FilterBar, exportCsv, match } from "./WebFilterBar";
+-import { ApproveDrawer, distOrderStore, money, stepApproval, useDistOrders, type Order } from "./DistributorOrderView";
++import { ApproveDrawer, distOrderStore, money, restoreDemoOrders, stepApproval, useDistOrders, type Order } from "./DistributorOrderView";
+ 
+ const toDate = (t: string) => new Date(t.replace(" ", "T"));
+ const fmtDur = (ms: number) => {
+@@ -13,7 +13,8 @@
+ // 审批流主列表字段
+ function flowInfo(o: Order) {
+   const running = !!o.node;
+-  const first = o.logs[0];
++  // 最后一次经销商确认通过的时刻，才是正式流程的起点。
++  const first = [...o.logs].reverse().find(l => l.action === "通过" && (l.node === "渠道分销商确认" || l.node === "实际发货经销商确认"));
+   const last = o.logs[o.logs.length - 1];
+   const start = first?.time || `${o.date} 00:00:00`;
+   const end = running ? "" : last?.time || "";
+@@ -50,7 +51,7 @@
+ }
+ 
+ function Page() {
+-  const list = useDistOrders();
++  const list = useDistOrders().filter(o => !!o.flowCode);
+   const [draft, setDraft] = useState<Record<string, string>>({});
+   const [q, setQ] = useState<Record<string, string>>({});
+   const [open, setOpen] = useState<{ code: string; readonly: boolean }>();
+@@ -59,10 +60,10 @@
+   const cur = open && list.find((o) => o.code === open.code);
+   const counts = (s: string) => list.filter((o) => flowInfo(o).status === s).length;
+ 
+-  const act = (code: string, pass: boolean, opinion: string, shipper?: Parameters<typeof stepApproval>[3]) => {
++  const act = (code: string, pass: boolean, opinion: string) => {
+     const o = distOrderStore.get().find((x) => x.code === code);
+     if (o?.node !== "厂家业务员审核") return;
+-    const { next, tip } = stepApproval(o, pass, opinion, shipper);
++    const { next, tip } = stepApproval(o, pass, opinion);
+     distOrderStore.set(distOrderStore.get().map((x) => (x.code === code ? next : x)));
+     setOpen(undefined);
+     setMsg(tip);
+@@ -86,7 +87,7 @@
+           { key: "distributor", label: "渠道分销商名称" },
+           { key: "dealer", label: "经销商名称" },
+           { key: "handler", label: "当前任务处理人" },
+-          { key: "node", label: "当前节点", options: ["渠道分销商审批", "实际发货经销商审批", "厂家业务员审核"] },
++          { key: "node", label: "当前节点" },
+           { key: "status", label: "审批状态", options: ["审批中", "已驳回", "审批通过"] },
+           { key: "procState", label: "流程状态", options: ["运行中", "已结束"] },
+         ]}
+@@ -95,6 +96,10 @@
+       <div className="rounded bg-white">
+         <div className="flex items-center gap-2 px-4 py-3">
+           <ExportButton onClick={() => exportCsv("分销订单审批", HEAD.map((h) => h[1]), rows.map((o) => { const f = flowInfo(o); return HEAD.map(([k]) => f[k]); }))} />
++          <button className="flex h-8 items-center gap-1.5 rounded border px-3 text-[12px] hover:bg-gray-50" onClick={() => {
++            if (!window.confirm("还原所有预置分销订单的状态和日志？自行新增的订单及草稿会保留。")) return;
++            restoreDemoOrders(); setOpen(undefined); setDraft({}); setQ({}); setMsg("已还原预置分销订单");
++          }}><RotateCcw size={13}/>一键还原测试数据</button>
+           {msg && <span className="ml-2 text-[12px] text-green-600">{msg}</span>}
+         </div>
+         <div className="overflow-auto">
+--- review/v10/baseline/DistributorOrderView.tsx	2026-12-03 03:10:55
++++ src/app/DistributorOrderView.tsx	2026-12-03 03:12:27
+@@ -5,9 +5,9 @@
+ import { CURRENT_USER, nowStr } from "./LogReport";
+ import { DEALER_POOL, SEED as DISTRIBUTORS, type Dealer } from "./ChannelDistributorView";
+ 
+-export type Approval = "审批中" | "审批通过" | "已驳回";
+-export type OrderStatus = "待审批" | "待发货" | "已发货" | "已完成" | "已关闭";
+-export type ApprovalNode = "渠道分销商审批" | "实际发货经销商审批" | "厂家业务员审核";
++export type Approval = "未发起" | "审批中" | "审批通过" | "已驳回";
++export type OrderStatus = "待经销商确认" | "待审批" | "待发货" | "已发货" | "已完成" | "已关闭";
++export type ApprovalNode = "渠道分销商确认" | "实际发货经销商确认" | "厂家业务员审核";
+ export type FlowLog = { node: string; action: "提交" | "通过" | "驳回" | "退回" | "待审批"; user: string; time: string; remark?: string; dealerCode?: string };
+ export type Line = { code: string; name: string; spec: string; price: number; qty: number; stock: number; posted: number };
+ export type Order = {
+@@ -41,29 +41,42 @@
+ const D = DISTRIBUTORS;
+ const sub = (user: string, time: string): FlowLog => ({ node: "提交", action: "提交", user, time });
+ const SEED_ORDERS: Order[] = [
+-  mk({ code: "DSDD2026120300000123", dealer: dealer("XFJ00006655"), distributor: D[0], shipper: dealer("XFJ00006702"), channel: "流通", date: "2026-12-03", subject: subjectOf(dealer("XFJ00006655")), lines: [prod("352010410091071", 12), prod("352010410091078", 6)], status: "待审批", approval: "审批中", budgetLog: "否", flowCode: "LC20261203000223", remark: "门店补货，分两款配送", node: "实际发货经销商审批", logs: [sub("王海涛","2026-12-03 10:00:00"), {node:"渠道分销商审批", action:"通过", user:D[0].owner, time:"2026-12-03 10:12:00", dealerCode:D[0].code, remark:"指定任丘市华岐酒类有限公司发货"}, {node:"实际发货经销商审批",action:"待审批",user:dealer("XFJ00006702").owner,time:""}] }),
+-  mk({ code: "DSDD2026120200000121", dealer: dealer("XFJ00006520"), channel: "团购", distributor: D[0], lines: [prod("352010410091078", 18), prod("352010410091080", 12)], date: "2026-12-02", budgetLog: "否", status: "待审批", approval: "审批中", flowCode: "LC20261202000221", remark: "团购客户节前备货", node: "渠道分销商审批",
+-    logs: [sub("王海涛", "2026-12-02 10:15:00"), { node: "渠道分销商审批", action: "待审批", user: D[0].owner, time: "" }] }),
++  mk({ code: "DSDD2026120300000123", dealer: dealer("XFJ00006655"), distributor: D[0], shipper: dealer("XFJ00006702"), channel: "流通", date: "2026-12-03", subject: subjectOf(dealer("XFJ00006655")), lines: [prod("352010410091071", 12), prod("352010410091078", 6)], status: "待经销商确认", approval: "未发起", budgetLog: "否", flowCode: "", remark: "门店补货，分两款配送", node: "实际发货经销商确认", logs: [sub("王海涛","2026-12-03 10:00:00"), {node:"渠道分销商确认", action:"通过", user:D[0].owner, time:"2026-12-03 10:12:00", dealerCode:D[0].code, remark:"指定任丘市华岐酒类有限公司发货"}, {node:"实际发货经销商确认",action:"待审批",user:dealer("XFJ00006702").owner,time:""}] }),
++  mk({ code: "DSDD2026120200000121", dealer: dealer("XFJ00006520"), channel: "团购", distributor: D[0], lines: [prod("352010410091078", 18), prod("352010410091080", 12)], date: "2026-12-02", budgetLog: "否", status: "待经销商确认", approval: "未发起", flowCode: "", remark: "团购客户节前备货", node: "渠道分销商确认",
++    logs: [sub("王海涛", "2026-12-02 10:15:00"), { node: "渠道分销商确认", action: "待审批", user: D[0].owner, time: "" }] }),
+   mk({ code: "DSDD2026120100000120", dealer: dealer("XFJ00006655"), channel: "流通", distributor: D[1], shipper: D[1], lines: [prod("352010410091072", 24)], date: "2026-12-01", budgetLog: "否", status: "待发货", approval: "审批通过", flowCode: "LC20261201000220", remark: "首批铺货，按约定地址配送",
+-    logs: [sub("王海涛", "2026-12-01 09:00:00"), { node: "渠道分销商审批", action: "通过", user: D[1].owner, time: "2026-12-01 10:05:00", remark: "本渠道分销商发货" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-12-01 11:10:00" }] }),
+-  mk({ code: "DSDD2026120300000006", dealer: dealer("XFJ00006702"), channel: "流通", distributor: D[0], lines: [prod("352010410091071", 48), prod("352010410091072", 24)], date: "2026-12-03", budgetLog: "否", status: "待审批", approval: "审批中", flowCode: "LC20261203000116", remark: "春节备货",
+-    node: "渠道分销商审批", logs: [sub("刘志远", "2026-12-03 09:20:11"), { node: "渠道分销商审批", action: "待审批", user: D[0].owner, time: "" }] }),
+-  mk({ code: "DSDD2026120200000008", dealer: dealer("XFJ00006655"), channel: "流通", distributor: D[1], shipper: dealer("XFJ00002688"), lines: [prod("352010410091078", 30)], date: "2026-12-02", budgetLog: "否", status: "待审批", approval: "审批中", flowCode: "LC20261202000109",
+-    node: "实际发货经销商审批", logs: [sub("何磊", "2026-12-02 10:05:40"), { node: "渠道分销商审批", action: "通过", user: D[1].owner, time: "2026-12-02 11:30:02", remark: "实际发货经销商：北京朝阳区凤香酒业有限公司" }, { node: "实际发货经销商审批", action: "待审批", user: dealer("XFJ00002688").owner, time: "" }] }),
++    logs: [sub("王海涛", "2026-12-01 09:00:00"), { node: "渠道分销商确认", action: "通过", user: D[1].owner, time: "2026-12-01 10:05:00", remark: "本渠道分销商发货" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-12-01 11:10:00" }] }),
++  mk({ code: "DSDD2026120300000006", dealer: dealer("XFJ00006702"), channel: "流通", distributor: D[0], lines: [prod("352010410091071", 48), prod("352010410091072", 24)], date: "2026-12-03", budgetLog: "否", status: "待经销商确认", approval: "未发起", flowCode: "", remark: "春节备货",
++    node: "渠道分销商确认", logs: [sub("刘志远", "2026-12-03 09:20:11"), { node: "渠道分销商确认", action: "待审批", user: D[0].owner, time: "" }] }),
++  mk({ code: "DSDD2026120200000008", dealer: dealer("XFJ00006655"), channel: "流通", distributor: D[1], shipper: dealer("XFJ00002688"), lines: [prod("352010410091078", 30)], date: "2026-12-02", budgetLog: "否", status: "待经销商确认", approval: "未发起", flowCode: "",
++    node: "实际发货经销商确认", logs: [sub("何磊", "2026-12-02 10:05:40"), { node: "渠道分销商确认", action: "通过", user: D[1].owner, time: "2026-12-02 11:30:02", remark: "实际发货经销商：北京朝阳区凤香酒业有限公司" }, { node: "实际发货经销商确认", action: "待审批", user: dealer("XFJ00002688").owner, time: "" }] }),
+   mk({ code: "DSDD2026120100000007", dealer: dealer("XFJ00006520"), channel: "团购", distributor: D[2], shipper: D[2], lines: [prod("352010410091071", 24)], date: "2026-12-01", budgetLog: "否", status: "待审批", approval: "审批中", flowCode: "LC20261201000102",
+-    node: "厂家业务员审核", logs: [sub("杨帆", "2026-12-01 14:12:09"), { node: "渠道分销商审批", action: "通过", user: D[2].owner, time: "2026-12-01 15:40:33", remark: "实际发货经销商：本渠道分销商" }, { node: "厂家业务员审核", action: "待审批", user: FACTORY.name, time: "" }] }),
++    node: "厂家业务员审核", logs: [sub("杨帆", "2026-12-01 14:12:09"), { node: "渠道分销商确认", action: "通过", user: D[2].owner, time: "2026-12-01 15:40:33", remark: "实际发货经销商：本渠道分销商" }, { node: "厂家业务员审核", action: "待审批", user: FACTORY.name, time: "" }] }),
+   mk({ code: "DSDD2026112800000005", dealer: dealer("XFJ00002689"), channel: "团购", distributor: D[1], shipper: dealer("XFJ00006702"), lines: [prod("352010410091078", 36)], date: "2026-11-28", budgetLog: "否", status: "待发货", approval: "审批通过", flowCode: "LC20261128000098",
+-    logs: [sub("刘志远", "2026-11-28 09:02:16"), { node: "渠道分销商审批", action: "通过", user: D[1].owner, time: "2026-11-28 10:15:20", remark: "实际发货经销商：任丘市华岐酒类有限公司" }, { node: "实际发货经销商审批", action: "通过", user: dealer("XFJ00006702").owner, time: "2026-11-28 13:47:51" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-11-28 16:20:05" }] }),
++    logs: [sub("刘志远", "2026-11-28 09:02:16"), { node: "渠道分销商确认", action: "通过", user: D[1].owner, time: "2026-11-28 10:15:20", remark: "实际发货经销商：任丘市华岐酒类有限公司" }, { node: "实际发货经销商确认", action: "通过", user: dealer("XFJ00006702").owner, time: "2026-11-28 13:47:51" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-11-28 16:20:05" }] }),
+   mk({ code: "DSDD2026112000000004", dealer: dealer("XFJ00007360"), channel: "流通", distributor: D[2], shipper: D[2], lines: [prod("352010410091071", 60, 36), prod("352010410091080", 30, 30)], date: "2026-11-20", budgetLog: "否", status: "已发货", approval: "审批通过", flowCode: "LC20261120000071",
+-    logs: [sub("陈晨", "2026-11-20 08:51:37"), { node: "渠道分销商审批", action: "通过", user: D[2].owner, time: "2026-11-20 10:08:44", remark: "实际发货经销商：本渠道分销商" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-11-20 14:33:18" }] }),
++    logs: [sub("陈晨", "2026-11-20 08:51:37"), { node: "渠道分销商确认", action: "通过", user: D[2].owner, time: "2026-11-20 10:08:44", remark: "实际发货经销商：本渠道分销商" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-11-20 14:33:18" }] }),
+   mk({ code: "DSDD2026111100000003", dealer: dealer("XFJ00006702"), channel: "流通", distributor: D[0], shipper: dealer("XFJ00002690"), lines: [prod("352010410091072", 24, 24)], date: "2026-11-11", budgetLog: "是", status: "已完成", approval: "审批通过", flowCode: "LC20261111000045",
+-    logs: [sub("刘志远", "2026-11-11 09:30:00"), { node: "渠道分销商审批", action: "通过", user: D[0].owner, time: "2026-11-11 10:12:41", remark: "实际发货经销商：西安雁塔区盛世名酒行" }, { node: "实际发货经销商审批", action: "通过", user: dealer("XFJ00002690").owner, time: "2026-11-11 11:05:19" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-11-11 15:26:02" }] }),
++    logs: [sub("刘志远", "2026-11-11 09:30:00"), { node: "渠道分销商确认", action: "通过", user: D[0].owner, time: "2026-11-11 10:12:41", remark: "实际发货经销商：西安雁塔区盛世名酒行" }, { node: "实际发货经销商确认", action: "通过", user: dealer("XFJ00002690").owner, time: "2026-11-11 11:05:19" }, { node: "厂家业务员审核", action: "通过", user: FACTORY.name, time: "2026-11-11 15:26:02" }] }),
+   mk({ code: "DSDD2026110500000002", dealer: dealer("XFJ00007304"), channel: "商超", distributor: D[3], shipper: D[3], lines: [prod("352010410091080", 12)], date: "2026-11-05", budgetLog: "否", status: "已关闭", approval: "已驳回", flowCode: "LC20261105000023", opinion: "价格政策不符",
+-    logs: [sub("高峰", "2026-11-05 09:12:55"), { node: "渠道分销商审批", action: "通过", user: D[3].owner, time: "2026-11-05 10:40:13", remark: "实际发货经销商：本渠道分销商" }, { node: "厂家业务员审核", action: "驳回", user: FACTORY.name, time: "2026-11-05 16:02:47", remark: "价格政策不符" }] }),
++    logs: [sub("高峰", "2026-11-05 09:12:55"), { node: "渠道分销商确认", action: "通过", user: D[3].owner, time: "2026-11-05 10:40:13", remark: "实际发货经销商：本渠道分销商" }, { node: "厂家业务员审核", action: "驳回", user: FACTORY.name, time: "2026-11-05 16:02:47", remark: "价格政策不符" }] }),
+ ];
+ 
+ // 分销订单列表与「系统管理 → 分销订单审批」共享的订单数据
+-let STORE: Order[] = SEED_ORDERS;
++function demoOrders(): Order[] {
++  const orders = structuredClone(SEED_ORDERS);
++  const base = orders.find(o => o.code.endsWith("0121"))!;
++  const delegated = dealer("XFJ00006702");
++  for (const [i, scenario] of ["本方发货", "委托发货", "退回重选", "业务员驳回"].entries()) {
++    let sample: Order = { ...structuredClone(base), code: `DSDD202612020000013${i}`, remark: `演示：${scenario}` };
++    sample = stepApproval(sample, true, "", i === 0 ? base.distributor : delegated, "2026-12-02 10:20:00").next;
++    if (i > 0) sample = stepApproval(sample, i !== 2, i === 2 ? "库存不足，请重新指定" : "", undefined, "2026-12-02 10:30:00").next;
++    if (i === 3) sample = stepApproval(sample, false, "请核对订货数量", undefined, "2026-12-02 10:40:00").next;
++    orders.unshift(sample);
++  }
++  return orders;
++}
++let STORE: Order[] = demoOrders();
+ const subs = new Set<() => void>();
+ export const distOrderStore = {
+   get: () => STORE,
+@@ -71,39 +84,43 @@
+   sub: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
+ };
+ export const useDistOrders = () => useSyncExternalStore(distOrderStore.sub, distOrderStore.get);
++export function restoreDemoOrders() {
++  const samples = demoOrders(), ids = new Set(samples.map(o => o.code));
++  distOrderStore.set([...STORE.filter(o => !ids.has(o.code)), ...samples]);
++}
+ 
+-/** 审批流：渠道分销商审批（选实际发货经销商）→ 选他人则由该经销商审批 → 厂家业务员审核。 */
+-export function stepApproval(o: Order, pass: boolean, opinion: string, shipper?: Dealer): { next: Order; tip: string } {
+-  const t = nowStr();
++/** 审批流：渠道分销商确认（选实际发货经销商）→ 选他人则由该经销商审批 → 厂家业务员审核。 */
++export function stepApproval(o: Order, pass: boolean, opinion: string, shipper?: Dealer, t = nowStr()): { next: Order; tip: string } {
+   const pending = o.logs.filter((x) => x.action !== "待审批");
+-  const actor = o.node === "渠道分销商审批" ? o.distributor.owner : o.node === "实际发货经销商审批" ? o.shipper!.owner : FACTORY.name;
+-  const done = (action: FlowLog["action"], remark?: string): FlowLog => ({ node: o.node!, action, user: actor, time: t, remark: remark || undefined, dealerCode: o.node === "渠道分销商审批" ? o.distributor.code : o.node === "实际发货经销商审批" ? o.shipper?.code : undefined });
++  const actor = o.node === "渠道分销商确认" ? o.distributor.owner : o.node === "实际发货经销商确认" ? o.shipper!.owner : FACTORY.name;
++  const done = (action: FlowLog["action"], remark?: string): FlowLog => ({ node: o.node!, action, user: actor, time: t, remark: remark || undefined, dealerCode: o.node === "渠道分销商确认" ? o.distributor.code : o.node === "实际发货经销商确认" ? o.shipper?.code : undefined });
+   const toNode = (node: ApprovalNode, user: string): FlowLog => ({ node, action: "待审批", user, time: "" });
+   const close = (): Order => ({ ...o, node: undefined, approval: "已驳回", status: "已关闭", opinion, logs: [...pending, done("驳回", opinion)] });
+-  if (o.node === "渠道分销商审批") {
+-    if (!pass) return { next: close(), tip: "已驳回" };
++  const formal = { flowCode: `LC${o.code.replace(/^DSDD/, "")}`, status: "待审批", approval: "审批中" } as const;
++  if (o.node === "渠道分销商确认") {
++    if (!pass) return { next: { ...close(), approval: "未发起" }, tip: "订单已驳回，未发起审批流" };
++    if (!shipper) return { next: o, tip: "请选择实际发货经销商" };
+     const self = shipper!.code === o.distributor.code;
+-    const node: ApprovalNode = self ? "厂家业务员审核" : "实际发货经销商审批";
++    const node: ApprovalNode = self ? "厂家业务员审核" : "实际发货经销商确认";
+     return {
+-      next: { ...o, shipper, node, logs: [...pending, done("通过", [`实际发货经销商：${self ? "本渠道分销商" : shipper!.name}`, opinion].filter(Boolean).join("；")), toNode(node, self ? FACTORY.name : shipper!.owner)] },
++      next: { ...o, ...(self ? formal : {}), shipper, node, logs: [...pending, done("通过", [`实际发货经销商：${self ? "本渠道分销商" : shipper!.name}`, opinion].filter(Boolean).join("；")), toNode(node, self ? FACTORY.name : shipper!.owner)] },
+       tip: self ? "已选择本渠道分销商发货，进入厂家业务员审核" : `已提交给「${shipper!.name}」审批`,
+     };
+   }
+-  if (o.node === "实际发货经销商审批") {
++  if (o.node === "实际发货经销商确认") {
+     // 实际发货经销商不同意时退回渠道分销商重新选择
+-    if (!pass) return { next: { ...o, shipper: undefined, node: "渠道分销商审批", logs: [...pending, done("退回", opinion), toNode("渠道分销商审批", o.distributor.owner)] }, tip: "已退回渠道分销商重新选择实际发货经销商" };
+-    return { next: { ...o, node: "厂家业务员审核", logs: [...pending, done("通过", opinion), toNode("厂家业务员审核", FACTORY.name)] }, tip: "实际发货经销商已同意，进入厂家业务员审核" };
++    if (!pass) return { next: { ...o, shipper: undefined, node: "渠道分销商确认", logs: [...pending, done("退回", opinion), toNode("渠道分销商确认", o.distributor.owner)] }, tip: "已退回渠道分销商重新选择实际发货经销商" };
++    return { next: { ...o, ...formal, node: "厂家业务员审核", logs: [...pending, done("通过", opinion), toNode("厂家业务员审核", FACTORY.name)] }, tip: "实际发货经销商已同意，进入厂家业务员审核" };
+   }
+   if (!pass) return { next: close(), tip: "已驳回" };
+   return { next: { ...o, node: undefined, approval: "审批通过", status: "待发货", logs: [...pending, done("通过", opinion)] }, tip: "厂家业务员审核通过，订单待发货" };
+ }
+ 
+-const APPROVAL_STYLE: Record<Approval, string> = { 审批中: "text-amber-600", 审批通过: "text-green-600", 已驳回: "text-rose-500" };
++const APPROVAL_STYLE: Record<Approval, string> = { 未发起: "text-gray-500", 审批中: "text-amber-600", 审批通过: "text-green-600", 已驳回: "text-rose-500" };
+ const th = "whitespace-nowrap border-b border-r px-3 py-2 font-medium";
+ const td = "whitespace-nowrap border-r px-3 py-2";
+ const toolBtn = "flex h-8 items-center gap-1 rounded border border-gray-300 bg-white px-3 text-[12px] text-gray-900 hover:bg-gray-50";
+ export const money = (n: number) => n.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+-const SRC_SHIPPER: PickSource = { title: "实际发货经销商", rows: DEALER_POOL.map((d) => ({ code: d.code, name: d.name, branch: d.branch, area: `${d.province}${d.city}` })), cols: [["code", "经销商编码"], ["name", "经销商名称"], ["branch", "所属分公司"], ["area", "省市"]] };
+ 
+ export function DistributorOrderView() {
+   return <AnnPage.Provider value="分销订单"><Page /></AnnPage.Provider>;
+@@ -130,11 +147,11 @@
+   const all = rows.length > 0 && rows.every((r) => selected.includes(r.key));
+ 
+   const heads = ["订单编码", "经销商编码", "经销商名称", "渠道分销商管理编码", "渠道分销商管理名称", "实际发货经销商编码", "实际发货经销商名称", "所属公司主体", "所属分公司", "产品编码", "产品名称", "金额(元)", "数量(瓶)", "订单生成日期", "是否生成大商预算日志", "订单状态", "已上账数量", "审批状态", "流程编码"];
+-  const cells = (o: Order, l: Line) => [o.code, o.dealer.code, o.dealer.name, o.distributor.code, o.distributor.name, o.shipper?.code ?? "", o.shipper?.name ?? "", o.subject, o.dealer.branch, l.code, l.name, money(l.price * l.qty), l.qty, o.date, o.budgetLog, o.status, l.posted, o.node ? `审批中（${o.node}）` : o.approval, o.flowCode];
++  const cells = (o: Order, l: Line) => [o.code, o.dealer.code, o.dealer.name, o.distributor.code, o.distributor.name, o.shipper?.code ?? "", o.shipper?.name ?? "", o.subject, o.dealer.branch, l.code, l.name, money(l.price * l.qty), l.qty, o.date, o.budgetLog, o.status, l.posted, o.approval, o.flowCode];
+   return (
+     <main className="flex-1 overflow-auto p-4">
+       <FilterBar
+-        fields={[{ key: "code", label: "订单编码" }, { key: "dealer", label: "经销商名称" }, { key: "distributor", label: "渠道分销商" }, { key: "shipper", label: "实际发货经销商" }, { key: "product", label: "产品名称" }, { key: "status", label: "订单状态", options: ["待审批", "待发货", "已发货", "已完成", "已关闭"] }, { key: "approval", label: "审批状态", options: ["审批中", "审批通过", "已驳回"] }, { key: "date", label: "订单生成日期", range: true }]}
++        fields={[{ key: "code", label: "订单编码" }, { key: "dealer", label: "经销商名称" }, { key: "distributor", label: "渠道分销商" }, { key: "shipper", label: "实际发货经销商" }, { key: "product", label: "产品名称" }, { key: "status", label: "订单状态", options: ["待经销商确认", "待审批", "待发货", "已发货", "已完成", "已关闭"] }, { key: "approval", label: "审批状态", options: ["未发起", "审批中", "审批通过", "已驳回"] }, { key: "date", label: "订单生成日期", range: true }]}
+         value={draft} onChange={setDraft} onSearch={() => setQ(draft)} onReset={() => { setDraft({}); setQ({}); }}
+       />
+       <div className="rounded bg-white">
+@@ -175,7 +192,7 @@
+         </div>
+         <div className="border-t px-4 py-2.5 text-right text-[12px] text-gray-500">共 {rows.length} 条</div>
+       </div>
+-      {creating && <CreateDrawer onClose={() => setCreating(false)} onSubmit={(o) => { setList((l) => [o, ...l]); setCreating(false); flash("已提交，请到「系统管理 → 分销订单审批」处理"); }} />}
++      {creating && <CreateDrawer onClose={() => setCreating(false)} onSubmit={(o) => { setList((l) => [o, ...l]); setCreating(false); flash("已提交，待渠道分销商在小程序确认"); }} />}
+       {detailCode && list.find((o) => o.code === detailCode) && (
+         <ApproveDrawer
+           order={list.find((o) => o.code === detailCode)!}
+@@ -220,8 +237,8 @@
+     if (!images.length) return setErr("请上传图片");
+     const t = nowStr();
+     const code = `DSDD${t.replace(/\D/g, "").slice(0, 8)}${String(Date.now()).slice(-8)}`;
+-    onSubmit({ code, dealer: dist, channel, distributor: big, address: address.trim(), contact, phone, subject: subjectOf(dist), lines, date: t.slice(0, 10), budgetLog: "否", status: "待审批", approval: "审批中", flowCode: `LC${t.replace(/\D/g, "").slice(0, 8)}${String(Date.now()).slice(-6)}`, remark, images, attachment,
+-      node: "渠道分销商审批", logs: [{ node: "提交", action: "提交", user: CURRENT_USER.name, time: t }, { node: "渠道分销商审批", action: "待审批", user: big.owner, time: "" }] });
++    onSubmit({ code, dealer: dist, channel, distributor: big, address: address.trim(), contact, phone, subject: subjectOf(dist), lines, date: t.slice(0, 10), budgetLog: "否", status: "待经销商确认", approval: "未发起", flowCode: "", remark, images, attachment,
++      node: "渠道分销商确认", logs: [{ node: "提交", action: "提交", user: CURRENT_USER.name, time: t }, { node: "渠道分销商确认", action: "待审批", user: big.owner, time: "" }] });
+   };
+   const ctlSm = "h-8 w-24 rounded border px-2 text-right outline-none focus:border-[#9c1f1f]";
+   return (
+@@ -346,22 +363,14 @@
+   );
+ }
+ 
+-export function ApproveDrawer({ order: o, onClose, onDone, readonly, readonlyTitle = "审批详情" }: { order: Order; onClose: () => void; onDone: (code: string, pass: boolean, opinion: string, shipper?: Dealer) => void; readonly?: boolean; readonlyTitle?: string }) {
++export function ApproveDrawer({ order: o, onClose, onDone, readonly, readonlyTitle = "审批详情" }: { order: Order; onClose: () => void; onDone: (code: string, pass: boolean, opinion: string) => void; readonly?: boolean; readonlyTitle?: string }) {
+   const node = o.node ?? "厂家业务员审核";
+-  const [shipper, setShipper] = useState<Dealer | undefined>(node === "渠道分销商审批" ? o.distributor : o.shipper);
+   const [opinion, setOpinion] = useState("");
+   const [err, setErr] = useState("");
+-  const self = shipper?.code === o.distributor.code;
+-  const actor = node === "渠道分销商审批" ? `渠道分销商「${o.distributor.name}」` : node === "实际发货经销商审批" ? `实际发货经销商「${o.shipper?.name}」` : FACTORY.role;
+-  const src: PickSource = { ...SRC_SHIPPER, rows: SRC_SHIPPER.rows.map((r) => ({ ...r, kind: r.code === o.distributor.code ? "本渠道分销商" : "其他经销商" })), cols: [["code", "经销商编码"], ["name", "经销商名称"], ["kind", "类型"], ["branch", "所属分公司"], ["area", "省市"]] };
+-  const passLabel = node === "实际发货经销商审批" ? "同意发货" : node === "厂家业务员审核" ? "审核通过" : "审批通过";
+-  const rejectLabel = node === "实际发货经销商审批" ? "退回" : "驳回";
+-  const pass = () => {
+-    if (node === "渠道分销商审批" && !shipper) return setErr("请选择实际发货经销商");
+-    onDone(o.code, true, opinion.trim(), shipper);
+-  };
++  const actor = FACTORY.role, passLabel = "审核通过", rejectLabel = "驳回";
++  const pass = () => onDone(o.code, true, opinion.trim());
+   return (
+-    <Drawer title={readonly ? readonlyTitle : "审批"} sub={readonly ? `${o.code} · ${o.node ? `审批中（${o.node}）` : o.approval}` : `${o.code} · 当前节点：${node}（${actor}）`} onClose={onClose} footer={readonly ? undefined : <>
++    <Drawer title={readonly ? readonlyTitle : "审批"} sub={readonly ? `${o.code} · ${o.approval}` : `${o.code} · 当前节点：${node}（${actor}）`} onClose={onClose} footer={readonly ? undefined : <>
+       {err && <div className="mr-auto rounded bg-red-50 px-3 py-1.5 text-[12px] text-red-600">{err}</div>}
+       <button onClick={pass} className="flex h-10 items-center gap-1.5 rounded bg-[#b5302a] px-6 text-[14px] text-white hover:bg-[#9c1f1f]"><Check size={15} />{passLabel}</button>
+       <button onClick={() => (opinion.trim() ? onDone(o.code, false, opinion.trim()) : setErr(`${rejectLabel}时请填写审批意见`))} className="flex h-10 items-center gap-1.5 rounded border border-[#b5302a] px-6 text-[14px] text-[#b5302a] hover:bg-red-50"><RotateCcw size={15} />{rejectLabel}</button>
+@@ -369,7 +378,7 @@
+     </>}>
+       {readonly && <>
+         <SectionTitle title="订单信息" />
+-        <InfoGrid rows={[["订单编码", o.code], ["订单生成日期", o.date], ["订单状态", o.status], ["审批状态", o.node ? `审批中（${o.node}）` : o.approval], ["实际发货经销商", o.shipper?.name ?? "—"], ["流程编码", o.flowCode]]} />
++        <InfoGrid rows={[["订单编码", o.code], ["订单生成日期", o.date], ["订单状态", o.status], ["审批状态", o.approval], ["实际发货经销商", o.shipper?.name ?? "—"], ["流程编码", o.flowCode]]} />
+         {readonlyTitle === "订单详情" && o.code === "DSDD2026120300000006" && (
+           <InfoGrid rows={[["同步测试", "CRM-SYNC-1203-06"]]} />
+         )}
+@@ -387,28 +396,17 @@
+           ))}</tbody>
+         </table>
+       </div>
+-      <SectionTitle title="审批流程" />
+-      <FlowTimeline logs={o.logs} />
++      <SectionTitle title="订单与经销商确认记录" />
++      <FlowTimeline logs={o.logs.filter(l => l.node !== "厂家业务员审核")} />
++      {o.flowCode && <><SectionTitle title="正式审批流程" /><FlowTimeline logs={o.logs.filter(l => l.node === "厂家业务员审核")} /></>}
+       {readonly ? (
+-        <InfoGrid rows={[["实际发货经销商", o.shipper?.name ?? "—"], ["实际发货经销商编码", o.shipper?.code ?? "—"], ["审批状态", o.node ? `审批中（${o.node}）` : o.approval]]} />
++        <InfoGrid rows={[["实际发货经销商", o.shipper?.name ?? "—"], ["实际发货经销商编码", o.shipper?.code ?? "—"], ["审批状态", o.approval]]} />
+       ) : <>
+       <SectionTitle title="审批信息" />
+       <div className="grid grid-cols-3 gap-x-8 gap-y-5">
+-        {node === "渠道分销商审批" ? (
+-          <>
+-            <FormField label="实际发货经销商" req><PickField source={src} value={shipper?.name ?? ""} onPick={(r) => { setErr(""); setShipper(dealer(r.code)); }} onClear={() => setShipper(undefined)} /></FormField>
+-            <FormField label="实际发货经销商编码"><input className={formCtl} disabled value={shipper?.code ?? ""} placeholder="选择后带出" /></FormField>
+-            <FormField label="下一节点"><input className={formCtl} disabled value={!shipper ? "" : self ? "厂家业务员审核" : `实际发货经销商审批（${shipper.name}）`} placeholder="选择后带出" /></FormField>
+-            <div className="col-span-3 rounded bg-blue-50 px-4 py-2.5 text-[12px] leading-5 text-blue-700">默认由本渠道分销商发货。选择本渠道分销商，审批通过后直接进入「厂家业务员审核」；选择其他经销商，审批通过后先由该经销商审批是否同意发货，同意后再进入「厂家业务员审核」。</div>
+-          </>
+-        ) : (
+-          <>
+             <FormField label="实际发货经销商"><input className={formCtl} disabled value={o.shipper?.name ?? ""} /></FormField>
+             <FormField label="实际发货经销商编码"><input className={formCtl} disabled value={o.shipper?.code ?? ""} /></FormField>
+-            <FormField label="下一节点"><input className={formCtl} disabled value={node === "实际发货经销商审批" ? "厂家业务员审核" : "审批完成（待发货）"} /></FormField>
+-            {node === "实际发货经销商审批" && <div className="col-span-3 rounded bg-orange-50 px-4 py-2.5 text-[12px] leading-5 text-orange-700">渠道分销商「{o.distributor.name}」选择由你方实际发货。同意后进入厂家业务员审核；不同意请点「退回」，订单将退回渠道分销商重新选择实际发货经销商。</div>}
+-          </>
+-        )}
++            <FormField label="通过后订单状态"><input className={formCtl} disabled value="待发货" /></FormField>
+         <FormField label="审批意见" span={3}><textarea className={`${formCtl} h-20 resize-none py-2`} value={opinion} onChange={(e) => { setErr(""); setOpinion(e.target.value.slice(0, 200)); }} placeholder={`通过时选填；${rejectLabel}时必填`} /></FormField>
+       </div>
+       </>}
+--- review/v10/baseline/MiniDistReview.tsx	2026-12-03 03:10:55
++++ src/app/MiniDistReview.tsx	2026-12-03 03:11:51
+@@ -4,8 +4,8 @@
+ import { distOrderStore, money, stepApproval, useDistOrders, type Order } from "./DistributorOrderView";
+ import { A, SubAnn } from "./WebFilterBar";
+ 
+-const channel = "渠道分销商审批", shipping = "实际发货经销商审批";
+-const pending = (o: Order, code: string) => o.approval === "审批中" &&
++const channel = "渠道分销商确认", shipping = "实际发货经销商确认";
++const pending = (o: Order, code: string) => o.status === "待经销商确认" &&
+   ((o.node === channel && o.distributor.code === code) || (o.node === shipping && o.shipper?.code === code));
+ const handled = (o: Order, account: Dealer) => o.logs.some(l => {
+   if (l.action === "待审批" || (l.node !== channel && l.node !== shipping)) return false;
+@@ -65,7 +65,7 @@
+         <button onClick={()=>{setShipQuery("");setPicker(true);}} aria-label={`实际发货经销商（必填）：${shipper?.name ?? "请选择"}`} className="my-2 flex w-full items-center justify-between gap-2 rounded border p-2 text-left">
+           <span><small className="block text-neutral-500"><span className="text-red-600">* </span>实际发货经销商</small>{shipper?.name ?? <span className="text-neutral-500">请选择</span>}</span><ChevronRight size={16}/>
+         </button>
+-        {shipper && <small className="text-neutral-500">下一节点：{shipCode===accountCode?"厂家业务员审核":"实际发货经销商审批"}</small>}
++        {shipper && <small className="text-neutral-500">下一节点：{shipCode===accountCode?"厂家业务员审核":"实际发货经销商确认"}</small>}
+       </>}<label className="mt-2 block"><A>审核意见</A><textarea maxLength={200} aria-label="审核意见" placeholder={selfNode?"驳回时必填":"退回时必填"} className="mt-1 w-full rounded border p-2" value={opinion} onChange={e=>{setOpinion(e.target.value);setNotice("");}}/></label></section>}
+       <section className="bg-white p-3"><b><A>流程日志</A></b><ol>{[...order.logs].reverse().map((l,i)=><li key={i} className="mt-2 border-l-2 border-red-100 pl-2"><div>{l.node} · {l.action}</div><small className="text-neutral-500">{l.user} {l.time}</small>{l.remark && <p>{l.remark}</p>}</li>)}</ol></section></div>
+       {active && <footer className="border-t border-neutral-100 bg-white p-3">{notice && <p role="alert" className="mb-2 text-red-700">{notice}</p>}<div className="flex gap-2"><button className="flex-1 rounded border border-red-200 py-2.5 text-[#c63d35]" onClick={()=>act(false)}>{selfNode?"驳回":"退回重选"}</button><button className="flex-1 rounded bg-[#d53c35] py-2.5 text-white" onClick={()=>act(true)}>{selfNode?"审核通过":"同意发货"}</button></div></footer>}</>}
+--- review/v10/baseline/VisitDistOrders.tsx	2026-12-03 03:10:55
++++ src/app/VisitDistOrders.tsx	2026-12-03 03:11:51
+@@ -60,9 +60,9 @@
+     const { dealer, distributor } = d;
+     if (!distributor || !d.channel || !dealer || !d.address.trim() || !d.lines.length || !d.images.length) return error("请补齐购货经销商、渠道分销商、渠道、收货地址、商品与图片");
+     if (d.lines.some(l => !Number.isSafeInteger(l.qty) || l.qty < 1 || l.qty > l.stock)) return error("商品数量须为正整数，且不能超过库存");
+-    const t = nowStr(), day = t.slice(0, 10).replaceAll("-", ""), suffix = String(Date.now()).slice(-8);
++    const t = nowStr();
+     const orderedAt = drafts.get(id)?.orderedAt ?? t;
+-    const order: Order = { ...d, dealer, distributor, subject: master.subjectOf(dealer), code: id || nextOrderCode(t), orderedAt, flowCode: `LC${day}${suffix.slice(-6)}`, date: orderedAt.slice(0, 10), budgetLog: "否", status: "待审批", approval: "审批中", node: "渠道分销商审批", logs: [{ node: "提交", action: "提交", user: actor, time: t }, { node: "渠道分销商审批", action: "待审批", user: distributor.owner, time: "" }] };
++    const order: Order = { ...d, dealer, distributor, subject: master.subjectOf(dealer), code: id || nextOrderCode(t), orderedAt, flowCode: "", date: orderedAt.slice(0, 10), budgetLog: "否", status: "待经销商确认", approval: "未发起", node: "渠道分销商确认", logs: [{ node: "提交", action: "提交", user: actor, time: t }, { node: "渠道分销商确认", action: "待审批", user: distributor.owner, time: "" }] };
+     distOrderStore.set([order, ...distOrderStore.get()]); drafts.delete(id); setFilter("全部"); setKeyword(""); setId(order.code); go("view");
+   };
+   const back = () => { if (pick) setPick(undefined); else if (page === "list") onExit(); else if (editing && dirty) setDiscard(true); else go("list"); };
+@@ -94,7 +94,7 @@
+     <header className="relative shrink-0 bg-[#0a6cff] py-2.5 text-center text-[17px] font-semibold text-white"><button aria-label="返回" className="absolute left-2 p-0.5" onClick={back}><ChevronLeft size={23}/></button>{title}</header>
+     {pick ? <><label className="m-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2"><Search size={15}/><input autoFocus aria-label="搜索" placeholder="搜索名称或编码" value={query} onChange={e => search(e.target.value)} /></label><div className="min-h-0 overflow-auto bg-white">{rows.filter(r => `${r.code}${r.name}`.toLowerCase().includes(query.trim().toLowerCase())).map(r => <button key={r.code} disabled={pick === "商品" && d.lines.some(l => l.code === r.code)} onClick={() => select(r.code)} className="block w-full border-b border-gray-100 px-4 py-3 text-left disabled:opacity-40">{r.name}<small className="block text-gray-500">{r.code}</small></button>)}{!rows.some(r => `${r.code}${r.name}`.toLowerCase().includes(query.trim().toLowerCase())) && <p className="p-8 text-center text-gray-500">暂无匹配结果</p>}</div></> :
+     page === "list" ? <><div className="flex items-center gap-3 bg-white px-3 py-2">
+-        <select aria-label="订单状态" className="h-9 bg-transparent" value={filter} onChange={e => setFilter(e.target.value)}>{["全部","暂存","待审批","待发货","已发货","已完成","已关闭"].map(v => <option key={v}>{v}</option>)}</select>
++        <select aria-label="订单状态" className="h-9 bg-transparent" value={filter} onChange={e => setFilter(e.target.value)}>{["全部","暂存","待经销商确认","待审批","待发货","已发货","已完成","已关闭"].map(v => <option key={v}>{v}</option>)}</select>
+         <label className="flex min-w-0 flex-1 items-center gap-2 rounded bg-gray-50 px-2 text-gray-500"><Search size={15}/><input type="search" aria-label="查询分销订单" placeholder="搜经销商、产品或订单编码" className="h-9 w-0 flex-1 bg-transparent" value={keyword} onChange={e=>setKeyword(e.target.value)}/></label></div>
+       <div className="flex-1 overflow-auto p-3">{cards.map(r => <article key={r.code} className="mb-2 rounded-lg bg-white px-3.5 py-3">
+         <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{r.data.dealer?.name || "未选择购货经销商"}</h3><span className="text-xs text-gray-500"><A>购货经销商</A>{r.data.dealer && <> · {r.data.dealer.code}</>}</span></div><span className="shrink-0 rounded border border-blue-100 px-2 text-xs leading-5 text-blue-700">{r.status}<AnnTag name="订单状态"/></span></div>
+@@ -113,7 +113,7 @@
+         <li key={i} className="relative flex gap-3 pb-5 last:pb-0">
+           {i < o.logs.length-1 && <span aria-hidden className="absolute bottom-0 left-[11px] top-5 w-px bg-blue-200"/>}
+           <span className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-600"><UserRound size={15}/></span>
+-          <div className="min-w-0 flex-1 break-words"><b>{l.node}</b><span className="ml-2 text-blue-700">{l.action === "提交" ? "发起流程" : l.action === "待审批" ? "待处理" : l.action}</span>
++          <div className="min-w-0 flex-1 break-words"><b>{l.node}</b><span className="ml-2 text-blue-700">{l.action === "提交" ? "提交订单" : l.action === "待审批" ? "待处理" : l.action}</span>
+             <p className="mt-1">{l.action === "提交" ? "发起人" : "审批人"}：{l.user}</p>
+             {l.time && <time className="text-xs text-gray-500">{l.time}</time>}
+             {l.action === "待审批" && <p className="text-xs text-blue-700">当前待办节点</p>}

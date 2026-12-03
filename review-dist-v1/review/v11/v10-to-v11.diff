@@ -1,0 +1,98 @@
+--- review/v11/baseline/DistributorOrderView.tsx	2026-12-03 03:14:59
++++ src/app/DistributorOrderView.tsx	2026-12-03 03:15:31
+@@ -74,7 +74,19 @@
+     if (i === 3) sample = stepApproval(sample, false, "请核对订货数量", undefined, "2026-12-02 10:40:00").next;
+     orders.unshift(sample);
+   }
+-  return orders;
++  const incoming = [
++    ["0140", "XFJ00006520", D[0], "团购", "352010410091078", 18, "团购备货"],
++    ["0141", "XFJ00006655", D[1], "流通", "352010410091071", 36, "门店补货"],
++    ["0142", "XFJ00006702", D[2], "商超", "352010410091080", 24, "商超陈列"],
++    ["0143", "XFJ00007360", D[0], "餐饮", "352010410091072", 12, "餐饮配送"],
++  ] as const;
++  return [...incoming.map(([suffix, buyer, distributor, channel, product, qty, remark]) => {
++    const order = mk({ code: `DSDD202612030000${suffix}`, dealer: dealer(buyer), distributor, channel,
++      lines: [prod(product, qty)], date: "2026-12-03", budgetLog: "否", flowCode: "", status: "待经销商确认",
++      approval: "未发起", node: "渠道分销商确认", remark, logs: [sub("王海涛", "2026-12-03 10:00:00"),
++        { node: "渠道分销商确认", action: "待审批", user: distributor.owner, time: "" }] });
++    return suffix === "0143" ? stepApproval(order, true, "", delegated, "2026-12-03 10:15:00").next : order;
++  }), ...orders];
+ }
+ let STORE: Order[] = demoOrders();
+ const subs = new Set<() => void>();
+--- review/v11/baseline/MiniDistReview.tsx	2026-12-03 03:14:59
++++ src/app/MiniDistReview.tsx	2026-12-03 03:15:31
+@@ -5,14 +5,10 @@
+ import { A, SubAnn } from "./WebFilterBar";
+ 
+ const channel = "渠道分销商确认", shipping = "实际发货经销商确认";
+-const pending = (o: Order, code: string) => o.status === "待经销商确认" &&
+-  ((o.node === channel && o.distributor.code === code) || (o.node === shipping && o.shipper?.code === code));
+-const handled = (o: Order, account: Dealer) => o.logs.some(l => {
+-  if (l.action === "待审批" || (l.node !== channel && l.node !== shipping)) return false;
+-  if (l.dealerCode) return l.dealerCode === account.code;
+-  const party = l.node === channel ? o.distributor : o.shipper;
+-  return party?.code === account.code && l.user === party.owner;
+-});
++const pending = (o: Order) => o.status === "待经销商确认" &&
++  (o.node === channel || (o.node === shipping && !!o.shipper));
++const handled = (o: Order) => o.logs.some(l =>
++  l.action !== "待审批" && (l.node === channel || l.node === shipping));
+ const amount = (o: Order) => money(o.lines.reduce((s,l) => s+l.price*l.qty,0));
+ const party = (d?: Dealer) => d ? `${d.name}（${d.code}）` : "尚未指定";
+ function Row({label,value}: {label:string; value:string}) {
+@@ -20,8 +16,6 @@
+ }
+ export function MiniDistReview({onExit}: {onExit:()=>void}) {
+   const list = useDistOrders();
+-  const [accountCode, setAccount] = useState("XFJ00006702");
+-  const account = DEALER_POOL.find(d=>d.code===accountCode)!;
+   const [history, setHistory] = useState(false);
+   const [code, setCode] = useState("");
+   const [query, setQuery] = useState("");
+@@ -30,18 +24,18 @@
+   const [shipQuery, setShipQuery] = useState("");
+   const [opinion, setOpinion] = useState("");
+   const [notice, setNotice] = useState("");
+-  const order = list.find(o=>o.code===code && (pending(o,accountCode) || handled(o,account)));
+-  const active = !!order && !history && pending(order,accountCode);
++  const order = list.find(o=>o.code===code && (history ? handled(o) : pending(o)));
++  const active = !!order && !history && pending(order);
+   const selfNode = order?.node === channel;
+   const shipper = DEALER_POOL.find(d=>d.code===shipCode);
+-  const visible = list.filter(o=>history ? handled(o,account) : pending(o,accountCode)).filter(o=>
++  const visible = list.filter(history ? handled : pending).filter(o=>
+     [o.code,o.dealer.name,o.dealer.code,o.distributor.name,o.distributor.code,o.shipper?.name,o.shipper?.code,...o.lines.flatMap(l=>[l.name,l.code])].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase())));
+   function open(o:Order) {
+     setCode(o.code); setShip(""); setOpinion(""); setNotice("");
+   }
+   function act(pass:boolean) {
+     const current = distOrderStore.get().find(o=>o.code===code);
+-    if (!current || !active || order?.node!==current.node || !pending(current,accountCode)) return setNotice("待办已变更，请返回列表");
++    if (!current || !active || order?.node!==current.node || !pending(current)) return setNotice("待办已变更，请返回列表");
+     if (!pass && !opinion.trim()) return setNotice(selfNode ? "请填写驳回原因" : "请填写退回原因");
+     if (pass && selfNode && !shipper) return setNotice("请选择实际发货经销商");
+     const {next,tip} = stepApproval(current,pass,opinion.trim(),shipper);
+@@ -53,9 +47,9 @@
+   return <SubAnn name="分销订单审核"><div className="flex min-h-0 flex-1 flex-col bg-[#f5f5f7] text-[13px] text-neutral-900">
+     <header className="relative shrink-0 bg-[#e8423b] py-2.5 text-center text-[16px] font-semibold text-white"><button aria-label="返回" onClick={back} className="absolute left-2 p-1"><ChevronLeft size={20}/></button>{picker?"选择实际发货经销商":order?(active?"审核订单":"审核详情"):"分销订单审核"}</header>
+     {picker ? <><input autoFocus aria-label="搜索发货经销商" className="m-3 rounded bg-white p-2" placeholder="搜索名称或编码" value={shipQuery} onChange={e=>setShipQuery(e.target.value)}/><div className="flex-1 overflow-auto bg-white">{options.map(d=><button key={d.code} onClick={()=>{setShip(d.code);setNotice("");setPicker(false);}} className="block w-full border-b border-neutral-100 px-4 py-3 text-left">{d.name}<small className="block text-neutral-500">{d.code}</small></button>)}{!options.length && <p className="p-6 text-center">暂无匹配的经销商</p>}</div></> :
+-    !order ? <><div className="bg-white px-3 pt-3"><label className="flex items-center gap-2 text-xs text-neutral-500">演示账户<select aria-label="演示账户" className="min-w-0 flex-1 rounded border p-1.5 text-neutral-900" value={accountCode} onChange={e=>{setAccount(e.target.value);setNotice("");setHistory(false);setQuery("");setCode("");}}>{DEALER_POOL.map(d=><option key={d.code} value={d.code}>{d.name}</option>)}</select></label>
+-      <label className="mt-2 flex items-center gap-2 rounded bg-neutral-100 px-2"><Search size={15}/><input aria-label="查询审核订单" placeholder="搜经销商、产品或订单编码" value={query} onChange={e=>setQuery(e.target.value)} className="h-9 min-w-0 flex-1 bg-transparent"/></label>
+-      <div className="flex">{[false,true].map(h=><button className={`flex-1 border-b-2 py-2.5 ${h===history?"border-[#e8423b] text-[#cf342e]":"border-transparent"}`} key={String(h)} onClick={()=>{setHistory(h);setNotice("");}}>{h?"已处理":"待我审核"}</button>)}</div></div>
++    !order ? <><div className="bg-white px-3 pt-3">
++      <label className="flex items-center gap-2 rounded bg-neutral-100 px-2"><Search size={15}/><input aria-label="查询审核订单" placeholder="搜经销商、产品或订单编码" value={query} onChange={e=>setQuery(e.target.value)} className="h-9 min-w-0 flex-1 bg-transparent"/></label>
++      <div className="flex">{[false,true].map(h=><button className={`flex-1 border-b-2 py-2.5 ${h===history?"border-[#e8423b] text-[#cf342e]":"border-transparent"}`} key={String(h)} onClick={()=>{setHistory(h);setNotice("");}}>{h?"已处理":"待审核"}</button>)}</div></div>
+       {notice && <p role="status" className="bg-green-50 px-3 py-2 text-green-800">{notice}</p>}
+       <div className="flex-1 overflow-auto p-3">{visible.map(o=><article key={o.code} className="mb-2 rounded-lg bg-white p-3"><div className="flex items-start justify-between gap-2"><b>{o.dealer.name}</b><small className="shrink-0 text-[#c63d35]">{o.node ?? o.approval}</small></div><small className="text-neutral-500">购货经销商 · {o.code}</small><Row label="渠道分销商" value={o.distributor.name}/><Row label="实际发货经销商" value={o.shipper?.name ?? "尚未指定"}/><div className="flex items-center justify-between border-t border-neutral-100 pt-2"><b>¥{amount(o)}</b><button onClick={()=>open(o)} className="rounded border border-red-200 px-3 py-1 text-[#c63d35]">{history?"查看":"去审核"}</button></div></article>)}{!visible.length && <div className="grid justify-items-center gap-3 py-16 text-neutral-400"><ClipboardCheck size={28}/>{query?"暂无匹配订单":history?"暂无已处理订单":"暂无待审核订单"}</div>}</div></> :
+     <><div className="min-h-0 flex-1 space-y-2 overflow-auto">
+@@ -65,7 +59,7 @@
+         <button onClick={()=>{setShipQuery("");setPicker(true);}} aria-label={`实际发货经销商（必填）：${shipper?.name ?? "请选择"}`} className="my-2 flex w-full items-center justify-between gap-2 rounded border p-2 text-left">
+           <span><small className="block text-neutral-500"><span className="text-red-600">* </span>实际发货经销商</small>{shipper?.name ?? <span className="text-neutral-500">请选择</span>}</span><ChevronRight size={16}/>
+         </button>
+-        {shipper && <small className="text-neutral-500">下一节点：{shipCode===accountCode?"厂家业务员审核":"实际发货经销商确认"}</small>}
++        {shipper && <small className="text-neutral-500">下一节点：{shipCode===order.distributor.code?"厂家业务员审核":"实际发货经销商确认"}</small>}
+       </>}<label className="mt-2 block"><A>审核意见</A><textarea maxLength={200} aria-label="审核意见" placeholder={selfNode?"驳回时必填":"退回时必填"} className="mt-1 w-full rounded border p-2" value={opinion} onChange={e=>{setOpinion(e.target.value);setNotice("");}}/></label></section>}
+       <section className="bg-white p-3"><b><A>流程日志</A></b><ol>{[...order.logs].reverse().map((l,i)=><li key={i} className="mt-2 border-l-2 border-red-100 pl-2"><div>{l.node} · {l.action}</div><small className="text-neutral-500">{l.user} {l.time}</small>{l.remark && <p>{l.remark}</p>}</li>)}</ol></section></div>
+       {active && <footer className="border-t border-neutral-100 bg-white p-3">{notice && <p role="alert" className="mb-2 text-red-700">{notice}</p>}<div className="flex gap-2"><button className="flex-1 rounded border border-red-200 py-2.5 text-[#c63d35]" onClick={()=>act(false)}>{selfNode?"驳回":"退回重选"}</button><button className="flex-1 rounded bg-[#d53c35] py-2.5 text-white" onClick={()=>act(true)}>{selfNode?"审核通过":"同意发货"}</button></div></footer>}</>}

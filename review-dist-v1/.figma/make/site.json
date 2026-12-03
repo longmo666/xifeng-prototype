@@ -1,0 +1,10 @@
+{
+  "description": "Streamline the creation and import of report forms for businesses, enhancing efficiency and accuracy in data collection and analysis.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

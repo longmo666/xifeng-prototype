@@ -1,0 +1,174 @@
+figma-make-crm/
+├── .figma/
+│   ├── backup/
+│   │   └── package.json
+│   ├── make/
+│   │   ├── analyze-routes
+│   │   ├── deploy
+│   │   ├── deploy-preview
+│   │   ├── dev
+│   │   ├── dev.json
+│   │   ├── format
+│   │   ├── install
+│   │   ├── langserver
+│   │   ├── migrated-package-aliases.json
+│   │   └── site.json
+│   └── README.md
+├── download/
+│   └── xifeng-prototype-source.zip
+├── guidelines/
+│   └── Guidelines.md
+├── src/
+│   ├── app/
+│   │   ├── components/
+│   │   │   ├── figma/
+│   │   │   │   └── ImageWithFallback.tsx
+│   │   │   └── ui/
+│   │   │       ├── accordion.tsx
+│   │   │       ├── alert-dialog.tsx
+│   │   │       ├── alert.tsx
+│   │   │       ├── aspect-ratio.tsx
+│   │   │       ├── avatar.tsx
+│   │   │       ├── badge.tsx
+│   │   │       ├── breadcrumb.tsx
+│   │   │       ├── button.tsx
+│   │   │       ├── calendar.tsx
+│   │   │       ├── card.tsx
+│   │   │       ├── carousel.tsx
+│   │   │       ├── chart.tsx
+│   │   │       ├── checkbox.tsx
+│   │   │       ├── collapsible.tsx
+│   │   │       ├── command.tsx
+│   │   │       ├── context-menu.tsx
+│   │   │       ├── dialog.tsx
+│   │   │       ├── drawer.tsx
+│   │   │       ├── dropdown-menu.tsx
+│   │   │       ├── form.tsx
+│   │   │       ├── hover-card.tsx
+│   │   │       ├── input-otp.tsx
+│   │   │       ├── input.tsx
+│   │   │       ├── label.tsx
+│   │   │       ├── menubar.tsx
+│   │   │       ├── navigation-menu.tsx
+│   │   │       ├── pagination.tsx
+│   │   │       ├── popover.tsx
+│   │   │       ├── progress.tsx
+│   │   │       ├── radio-group.tsx
+│   │   │       ├── resizable.tsx
+│   │   │       ├── scroll-area.tsx
+│   │   │       ├── select.tsx
+│   │   │       ├── separator.tsx
+│   │   │       ├── sheet.tsx
+│   │   │       ├── sidebar.tsx
+│   │   │       ├── skeleton.tsx
+│   │   │       ├── slider.tsx
+│   │   │       ├── sonner.tsx
+│   │   │       ├── switch.tsx
+│   │   │       ├── table.tsx
+│   │   │       ├── tabs.tsx
+│   │   │       ├── textarea.tsx
+│   │   │       ├── toggle-group.tsx
+│   │   │       ├── toggle.tsx
+│   │   │       ├── tooltip.tsx
+│   │   │       ├── use-mobile.ts
+│   │   │       └── utils.ts
+│   │   ├── AddressApprovalView.tsx
+│   │   ├── AddressOpLogView.tsx
+│   │   ├── App.tsx
+│   │   ├── BClassFreeOrderView.tsx
+│   │   ├── BClassProductMaintainView.tsx
+│   │   ├── BizKpiView.tsx
+│   │   ├── ChannelDistributorView.tsx
+│   │   ├── DealerAddressView.tsx
+│   │   ├── DirectInvestReportView.tsx
+│   │   ├── DistOrderApprovalView.tsx
+│   │   ├── DistributorOrderView.tsx
+│   │   ├── FormKit.tsx
+│   │   ├── HistoricalUnfreezeView.tsx
+│   │   ├── LogReport.tsx
+│   │   ├── MiniAddressView.tsx
+│   │   ├── MiniDealerAppView.tsx
+│   │   ├── MobileVisitView.tsx
+│   │   ├── NewTerminalView.tsx
+│   │   ├── ProductScanRatioView.tsx
+│   │   ├── QuotaParameterConfigView.tsx
+│   │   ├── QuotaProductDesignView.tsx
+│   │   ├── QuotaProductView.tsx
+│   │   ├── RemoteScanReportView.tsx
+│   │   ├── StoreFeeGenView.tsx
+│   │   ├── SupplyAdjustView.tsx
+│   │   ├── TastingScanConfigView.tsx
+│   │   ├── TerminalCheckView.tsx
+│   │   ├── TerminalRightsView.tsx
+│   │   ├── TerminalWithdrawConfigView.tsx
+│   │   ├── WebFilterBar.tsx
+│   │   └── shared.tsx
+│   ├── imports/
+│   │   ├── pasted_text/
+│   │   │   ├── annotation-data.json
+│   │   │   ├── annotation-data.ts
+│   │   │   ├── annotations-1.json
+│   │   │   ├── annotations-2.json
+│   │   │   ├── annotations-3.json
+│   │   │   ├── annotations-4.json
+│   │   │   ├── annotations-5.json
+│   │   │   ├── annotations.json
+│   │   │   ├── annotations.ts
+│   │   │   ├── pasted-attachment.txt
+│   │   │   ├── prototype-annotations.ts
+│   │   │   └── report-annotations.ts
+│   │   ├── 03d6ff67ae88e0a203adaf26f792a056.jpg
+│   │   ├── 45488e34bfc56e8b1444893ebbd0bf3e.jpg
+│   │   ├── 65f7fd0e1c79f7b2fc1d696a450971ba.jpg
+│   │   ├── 8b4ac918418f19bd6d90072e469e0ebf.jpg
+│   │   ├── App.tsx
+│   │   ├── b1e1605e86dac27e0ba3a3a93e292fd8.jpg
+│   │   ├── b23f93771aaee539607c9e67f4fc2676.jpg
+│   │   ├── c1a939f53b3c9718d688ddda1ea65e42.jpg
+│   │   ├── f479fddc4a2a6eda30ff92632f8b1cbb.jpg
+│   │   ├── image-1.png
+│   │   ├── image-10.png
+│   │   ├── image-11.png
+│   │   ├── image-12.png
+│   │   ├── image-13.png
+│   │   ├── image-14.png
+│   │   ├── image-15.png
+│   │   ├── image-16.png
+│   │   ├── image-17.png
+│   │   ├── image-18.png
+│   │   ├── image-19.png
+│   │   ├── image-2.png
+│   │   ├── image-3.png
+│   │   ├── image-4.png
+│   │   ├── image-5.png
+│   │   ├── image-6.png
+│   │   ├── image-7.png
+│   │   ├── image-8.png
+│   │   ├── image-9.png
+│   │   ├── image.png
+│   │   ├── main.tsx
+│   │   ├── wecom-temp-185952-d78667da00a095746615e273465e889e.jpg
+│   │   └── wecom-temp-253953-939440d93ce1cea1b76176843f9ae8b5.jpg
+│   ├── styles/
+│   │   ├── fonts.css
+│   │   ├── globals.css
+│   │   ├── index.css
+│   │   ├── tailwind.css
+│   │   └── theme.css
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── .gitattributes
+├── .gitignore
+├── .mise.toml
+├── AGENTS.md
+├── ATTRIBUTIONS.md
+├── CLAUDE.md
+├── default_shadcn_theme.css
+├── index.html
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── postcss.config.mjs
+├── tsconfig.json
+├── vite.config.ts
+└── vite.figma.config.ts
