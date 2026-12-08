@@ -35,20 +35,21 @@ export function SubAnn({ name, children }: { name: string; children: React.React
 // range: 日期区间，取值写入 `${key}_s` / `${key}_e`
 export type FilterField = { key: string; label: string; options?: string[]; range?: boolean };
 
-export function FilterBar({ fields, value, onChange, onSearch, onReset }: {
+export function FilterBar({ fields, value, onChange, onSearch, onReset, labelClassName = "w-[84px]" }: {
   fields: FilterField[];
   value: Record<string, string>;
   onChange: (v: Record<string, string>) => void;
   onSearch: () => void;
   onReset: () => void;
+  labelClassName?: string;
 }) {
-  const ctl = "h-8 w-full rounded border border-gray-300 bg-white px-2 text-[12px] outline-none focus:border-[#9c1f1f]";
+  const ctl = "h-8 min-w-0 w-full rounded border border-gray-300 bg-white px-2 text-[12px] outline-none focus:border-[#9c1f1f]";
   return (
     <div className="mb-3 rounded bg-white px-4 py-3">
       <div className="grid grid-cols-4 gap-x-6 gap-y-3">
         {fields.map((f) => (
           <label key={f.key} className={`flex items-center gap-2 ${f.range ? "col-span-2" : ""}`}>
-            <span className="w-[84px] shrink-0 text-right text-[12px] text-gray-600"><A>{f.label}</A></span>
+            <span className={`${labelClassName} shrink-0 whitespace-nowrap text-right text-[12px] text-gray-600`}><A>{f.label}</A></span>
             {f.range ? (
               <span className="flex w-full items-center gap-1">
                 <input type="date" className={ctl} value={value[f.key + "_s"] || ""} onChange={(e) => onChange({ ...value, [f.key + "_s"]: e.target.value })} />

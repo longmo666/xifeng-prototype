@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from "react";
-import { ChevronRight, RotateCcw, Search, X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { A, AnnPage, ExportButton, FilterBar, SubAnn, exportCsv, inRange } from "./WebFilterBar";
 
 type ReportTab = "明细" | "省内汇总" | "跨省汇总";
+type RemoteCategory = "跨省异地扫码" | "地级市内跨区异地扫码";
 type ScanRow = {
   id: string; year: string; month: string; productCode: string; productName: string; series: string;
   sourceBranch: string; factoryDealer: string; dealer: string; dealerInTime: string;
   orderCode: string; channel: string; saleArea: string; saleProvince: string; saleCity: string; saleDistrict: string;
   boxCode: string; bottleCode: string; terminal: string; terminalAddress: string; terminalInTime: string;
   scanProvince: string; scanCity: string; scanDistrict: string; scanAddress: string; scanTime: string;
-  scanBranch: string; category: string; hasContract: string; contractCode: string;
+  scanBranch: string; category: RemoteCategory | ""; hasContract: string; contractCode: string;
+  remoteReported: "是" | "否"; reportStatus: "未报备" | "已报备"; reportCode: string;
+  reportProvince: string; reportCity: string; reportDistrict: string;
 };
 
 const products = [
@@ -34,7 +37,7 @@ const scanRows: ScanRow[] = Array.from({ length: 72 }, (_, i) => {
   const p = products[Math.floor(i / 3) % products.length];
   const r = routes[i % routes.length];
   const d = String(3 + (i % 23)).padStart(2, "0");
-  const hasContract = r[8] === "未查询到合同判定异地" ? "否" : "是";
+  const reported = Math.floor(i / 6) % 2 === 0;
   return {
     id: `YD${String(i + 1).padStart(4, "0")}`, year: "2026", month: i % 4 === 3 ? "09" : "10",
     productCode: p[0], productName: p[1], series: p[2], sourceBranch: r[0],
@@ -48,7 +51,10 @@ const scanRows: ScanRow[] = Array.from({ length: 72 }, (_, i) => {
     scanAddress: `${r[5]}${r[6]}${r[7]}${["泉山街道", "青年路街道", "永定路街道"][i % 3]}示范店附近`,
     scanTime: `2026-10-${String(24 + i % 4).padStart(2, "0")} ${String(10 + i % 14).padStart(2, "0")}:${String(9 + i * 7).slice(-2)}:42`,
     scanBranch: r[5] === r[2] ? r[0] : `${r[5].replace(/省|自治区/g, "")}分公司`, category: r[8],
-    hasContract, contractCode: hasContract === "是" ? `HT2026${String(i + 1).padStart(5, "0")}` : "",
+    hasContract: i % 5 === 4 ? "否" : "是", contractCode: i % 5 === 4 ? "" : `HT2026${String(i + 1).padStart(5, "0")}`,
+    remoteReported: reported ? "是" : "否", reportStatus: reported ? "已报备" : "未报备",
+    reportCode: reported ? `YDBB2026${String(i + 1).padStart(5, "0")}` : "",
+    reportProvince: reported ? r[5] : "", reportCity: reported ? r[6] : "", reportDistrict: reported ? r[7] : "",
   };
 });
 
@@ -61,8 +67,24 @@ const DETAIL_COLS: { key: keyof ScanRow; label: string }[] = [
   { key: "bottleCode", label: "窜货底码" }, { key: "terminal", label: "入库终端名称" }, { key: "terminalAddress", label: "终端入库地址" },
   { key: "terminalInTime", label: "终端入库时间" }, { key: "scanProvince", label: "扫码开瓶所在省" }, { key: "scanCity", label: "扫码开瓶所在市" },
   { key: "scanDistrict", label: "扫码开瓶所在区县" }, { key: "scanAddress", label: "扫码开瓶详细地址" }, { key: "scanTime", label: "扫码开瓶时间" },
-  { key: "scanBranch", label: "扫码地所属分公司" }, { key: "category", label: "异地扫码归类" }, { key: "hasContract", label: "是否查询到合同" },
+  { key: "scanBranch", label: "扫码地所属分公司" }, { key: "category", label: "异地扫码归类" },
   { key: "contractCode", label: "合同编码" },
+  { key: "remoteReported", label: "是否异地报备" }, { key: "reportStatus", label: "报备状态" },
+  { key: "reportCode", label: "报备编码" },
+  { key: "reportProvince", label: "报备省" }, { key: "reportCity", label: "报备市" }, { key: "reportDistrict", label: "报备区县" },
+];
+const DETAIL_FILTERS: { key: keyof ScanRow; label: string; options?: string[]; range?: boolean }[] = [
+  { key: "year", label: "年" }, { key: "month", label: "月" }, { key: "productCode", label: "产品编码" }, { key: "productName", label: "产品名称" },
+  { key: "sourceBranch", label: "分公司名称" }, { key: "factoryDealer", label: "厂家出库经销商名称" }, { key: "dealer", label: "入库经销商名称" },
+  { key: "boxCode", label: "窜货箱码" }, { key: "bottleCode", label: "窜货底码" }, { key: "terminal", label: "入库终端名称" },
+  { key: "scanBranch", label: "扫码地所属分公司" }, { key: "category", label: "异地扫码归类" },
+  { key: "contractCode", label: "合同编码" },
+  { key: "remoteReported", label: "是否异地报备", options: ["是", "否"] }, { key: "reportStatus", label: "报备状态", options: ["未报备", "已报备"] },
+  { key: "reportCode", label: "报备编码" }, { key: "scanTime", label: "扫码开瓶时间", range: true },
+];
+const RATE_FILTERS: { key: keyof ScanRow; label: string }[] = [
+  { key: "year", label: "年" }, { key: "month", label: "月" }, { key: "sourceBranch", label: "分公司" }, { key: "dealer", label: "入库经销商名称" },
+  { key: "productCode", label: "产品编码" }, { key: "productName", label: "产品名称" }, { key: "series", label: "系列" },
 ];
 
 type Metric = "remote" | "consumer";
@@ -78,7 +100,9 @@ scanRows.forEach((r) => {
     openings.set(key, Array.from({ length: 6 + hash % 40 }, (_, i) => ({
       ...r, id: `${r.id}-KB${i + 1}`, bottleCode: `86${r.id.slice(2)}${String(i + 1).padStart(6, "0")}`,
       boxCode: `85${r.id.slice(2)}${String(Math.floor(i / 6) + 1).padStart(6, "0")}`,
-      category: "非异地扫码", scanProvince: r.saleProvince, scanCity: r.saleCity, scanDistrict: r.saleDistrict,
+      category: "", scanProvince: r.saleProvince, scanCity: r.saleCity, scanDistrict: r.saleDistrict,
+      remoteReported: "否", reportStatus: "未报备", reportCode: "",
+      reportProvince: "", reportCity: "", reportDistrict: "",
       scanBranch: r.sourceBranch, scanAddress: `${r.saleProvince}${r.saleCity}${r.saleDistrict}文化路${18 + i}号`,
       scanTime: `${r.year}-${r.month}-${String(24 + i % 5)} 18:${String(i).padStart(2, "0")}:42`,
     })));
@@ -87,7 +111,7 @@ scanRows.forEach((r) => {
 });
 const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
 const summarize = (rows: ScanRow[], tab: ReportTab): Summary[] => {
-  const source = rows.filter((r) => tab === "跨省汇总" ? r.category === "跨省异地扫码" : r.category !== "跨省异地扫码");
+  const source = rows.filter((r) => r.category === (tab === "跨省汇总" ? "跨省异地扫码" : "地级市内跨区异地扫码"));
   const groups = new Map<string, ScanRow[]>();
   source.forEach((r) => {
     const key = groupKey(r);
@@ -116,11 +140,8 @@ function RemoteScanReportPage({ tab }: { tab: ReportTab }) {
   const [draft, setDraft] = useState<Record<string, string>>({ year: "2026", month: "10" });
   const [q, setQ] = useState<Record<string, string>>({ year: "2026", month: "10" });
   const [drill, setDrill] = useState<{ s: Summary; metric: Metric }>();
-  const filtered = useMemo(() => scanRows.filter((r) => {
-    const textMatch = ["year", "month", "sourceBranch", "dealer", "productCode", "productName", "series", "category", "scanProvince", "hasContract"]
-      .every((k) => !q[k] || String(r[k as keyof ScanRow]).includes(q[k]));
-    return textMatch && inRange(q, "scanTime", r.scanTime);
-  }), [q]);
+  const fields = tab === "明细" ? DETAIL_FILTERS : RATE_FILTERS;
+  const filtered = useMemo(() => scanRows.filter((r) => matchFields(r, fields, q)), [q, fields]);
   const summaries = useMemo(() => tab === "明细" ? [] : summarize(filtered, tab), [filtered, tab]);
   const exportCurrent = () => {
     if (tab === "明细") exportCsv("异地扫码明细表", DETAIL_COLS.map((c) => c.label), filtered.map((r) => DETAIL_COLS.map((c) => r[c.key])));
@@ -128,11 +149,7 @@ function RemoteScanReportPage({ tab }: { tab: ReportTab }) {
   };
   return (
     <main className="flex-1 overflow-auto p-4">
-      <FilterBar fields={[
-        { key: "year", label: "年" }, { key: "month", label: "月" }, { key: "sourceBranch", label: "分公司" }, { key: "dealer", label: "入库经销商" },
-        { key: "productCode", label: "产品编码" }, { key: "productName", label: "产品名称" }, { key: "series", label: "系列" }, { key: "category", label: "异地扫码归类" },
-        { key: "scanProvince", label: "扫码所在省" }, { key: "hasContract", label: "是否查询到合同" }, { key: "scanTime", label: "扫码开瓶时间", range: true },
-      ]} value={draft} onChange={setDraft} onSearch={() => setQ(draft)} onReset={() => { setDraft({}); setQ({}); }} />
+      <FilterBar fields={fields} labelClassName="w-[120px]" value={draft} onChange={setDraft} onSearch={() => setQ(draft)} onReset={() => { setDraft({}); setQ({}); }} />
       <div className="rounded bg-white">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div className="text-[13px] font-medium text-gray-800">{tab === "明细" ? "异地扫码明细表" : tab === "省内汇总" ? "省内异地扫码率" : "跨省异地扫码率"}</div>
@@ -152,7 +169,7 @@ function RemoteScanReportPage({ tab }: { tab: ReportTab }) {
 }
 
 function DetailTable({ rows }: { rows: ScanRow[] }) {
-  return <div className="overflow-auto"><table className="w-full min-w-[3800px] border-collapse text-[12px]"><thead><tr className="bg-[#fafafa] text-left text-gray-600"><th className="border-b border-r px-3 py-2 font-medium">序号</th>{DETAIL_COLS.map((c) => <th key={c.key} className="whitespace-nowrap border-b border-r px-3 py-2 font-medium"><A>{c.label}</A></th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={r.id} className="border-b hover:bg-[#fef9f9]"><td className="border-r px-3 py-2 text-center">{i + 1}</td>{DETAIL_COLS.map((c) => <td key={c.key} className="max-w-[260px] whitespace-nowrap border-r px-3 py-2"><span className="block truncate" title={String(r[c.key] || "")}>{r[c.key] || "—"}</span></td>)}</tr>)}{!rows.length && <tr><td colSpan={DETAIL_COLS.length + 1} className="py-12 text-center text-gray-400">暂无数据</td></tr>}</tbody></table></div>;
+  return <div className="overflow-auto"><table className="w-full min-w-[4200px] border-collapse text-[12px]"><thead><tr className="bg-[#fafafa] text-left text-gray-600"><th className="border-b border-r px-3 py-2 font-medium">序号</th>{DETAIL_COLS.map((c) => <th key={c.key} className="whitespace-nowrap border-b border-r px-3 py-2 font-medium"><A>{c.label}</A></th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={r.id} className="border-b hover:bg-[#fef9f9]"><td className="border-r px-3 py-2 text-center">{i + 1}</td>{DETAIL_COLS.map((c) => <td key={c.key} className="max-w-[260px] whitespace-nowrap border-r px-3 py-2"><span className="block truncate" title={String(r[c.key] || "")}>{r[c.key] || "—"}</span></td>)}</tr>)}{!rows.length && <tr><td colSpan={DETAIL_COLS.length + 1} className="py-12 text-center text-gray-400">暂无数据</td></tr>}</tbody></table></div>;
 }
 
 function SummaryTable({ rows, onDrill }: { rows: Summary[]; onDrill: (r: Summary, metric: Metric) => void }) {
@@ -190,50 +207,100 @@ function SummaryTable({ rows, onDrill }: { rows: Summary[]; onDrill: (r: Summary
   );
 }
 
+type FieldDef = { key: string; label: string; options?: string[]; range?: boolean };
+function matchFields(row: object, fields: FieldDef[], q: Record<string, string>) {
+  const value = (key: string) => String((row as Record<string, string | undefined>)[key] ?? "");
+  return fields.every((f) => {
+    if (f.range) return inRange(q, f.key, value(f.key));
+    if (f.options) return !q[f.key] || value(f.key) === q[f.key];
+    return !q[f.key] || value(f.key).includes(q[f.key]);
+  });
+}
+
+type ConsumerRow = {
+  id: string; branch: string; area: string; owner: string; consumerId: string; consumerName: string;
+  scanTime: string; scanAddress: string; productCode: string; productName: string; coverCode: string; sideCode: string; boxCode: string;
+  factoryCode: string; factoryDealer: string; inboundCode: string; dealer: string; dealerCode: string; dealerJudge: string; dealerInTime: string;
+  terminal: string; terminalCode: string; terminalJudge: string; terminalInTime: string; consumerScanTime: string;
+};
+const OWNERS = ["王敏", "李强", "赵磊", "陈静"];
+const CONSUMERS = ["张伟", "李娜", "王强", "赵敏", "刘洋", "陈磊"];
+const toConsumer = (r: ScanRow): ConsumerRow => {
+  const n = [...r.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return {
+    id: r.id, branch: r.sourceBranch, area: r.saleCity, owner: OWNERS[n % OWNERS.length],
+    consumerId: `XF${String(80000000 + (n % 10000000)).padStart(8, "0")}`, consumerName: CONSUMERS[n % CONSUMERS.length],
+    scanTime: r.scanTime, scanAddress: r.scanAddress, productCode: r.productCode, productName: r.productName,
+    coverCode: r.bottleCode, sideCode: r.bottleCode ? `F${r.bottleCode.slice(1)}` : "", boxCode: r.boxCode,
+    factoryCode: `CJ${String(10000 + n % 90000)}`, factoryDealer: r.factoryDealer,
+    inboundCode: `RK${String(20000 + n % 80000)}`, dealer: r.dealer, dealerCode: `JX${String(30000 + n % 70000)}`,
+    dealerJudge: n % 4 === 0 ? "异常" : "正常", dealerInTime: r.dealerInTime,
+    terminal: r.terminal, terminalCode: r.terminal ? `ZD${String(40000 + n % 60000)}` : "",
+    terminalJudge: r.terminal ? (n % 5 === 0 ? "未入库" : "正常") : "", terminalInTime: r.terminalInTime,
+    consumerScanTime: r.scanTime,
+  };
+};
+const CONSUMER_COLS: { key: keyof ConsumerRow; label: string }[] = [
+  { key: "branch", label: "分公司" }, { key: "area", label: "区域" }, { key: "owner", label: "负责人" },
+  { key: "consumerId", label: "消费者ID" }, { key: "consumerName", label: "消费者名称" },
+  { key: "scanTime", label: "扫码时间" }, { key: "scanAddress", label: "扫码地点" },
+  { key: "productCode", label: "产品编码" }, { key: "productName", label: "产品名称" },
+  { key: "coverCode", label: "底码" }, { key: "sideCode", label: "副码" }, { key: "boxCode", label: "箱码" },
+  { key: "factoryCode", label: "厂家出库经销商编码" }, { key: "factoryDealer", label: "厂家出库经销商名称" },
+  { key: "inboundCode", label: "入库经销商编码" }, { key: "dealer", label: "入库经销商名称" },
+  { key: "dealerCode", label: "经销商编码" }, { key: "dealerJudge", label: "经销商扫码判定" }, { key: "dealerInTime", label: "经销商入库时间" },
+  { key: "terminal", label: "终端名称" }, { key: "terminalCode", label: "终端编码" }, { key: "terminalJudge", label: "终端扫码判定" },
+  { key: "terminalInTime", label: "终端入库时间" },
+];
+const CONSUMER_FILTERS: FieldDef[] = [
+  { key: "branch", label: "分公司" }, { key: "area", label: "区域" }, { key: "owner", label: "负责人" },
+  { key: "consumerId", label: "消费者ID" }, { key: "consumerName", label: "消费者名称" }, { key: "scanTime", label: "扫码时间", range: true },
+  { key: "scanAddress", label: "扫码地点" }, { key: "productCode", label: "产品编码" }, { key: "productName", label: "产品名称" },
+  { key: "coverCode", label: "底码" }, { key: "sideCode", label: "副码" }, { key: "boxCode", label: "箱码" },
+  { key: "factoryCode", label: "厂家出库经销商编码" }, { key: "factoryDealer", label: "厂家出库经销商名称" },
+  { key: "inboundCode", label: "入库经销商编码" }, { key: "dealer", label: "入库经销商名称" }, { key: "dealerInTime", label: "经销商入库时间", range: true },
+  { key: "terminal", label: "终端名称" }, { key: "terminalCode", label: "终端编码" }, { key: "terminalInTime", label: "终端入库时间", range: true },
+  { key: "consumerScanTime", label: "消费者扫码时间", range: true },
+];
+
 function DrillModal({ summary: s, tab, metric, onClose }: { summary: Summary; tab: ReportTab; metric: Metric; onClose: () => void }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [q, setQ] = useState<Record<string, string>>({});
-  const rows = s.details[metric].filter((r) => [
-    ["boxCode", r.boxCode], ["bottleCode", r.bottleCode], ["orderCode", r.orderCode],
-    ["scanAddress", r.scanAddress], ["terminal", r.terminal], ["contractCode", r.contractCode],
-  ].every(([key, value]) => !q[key] || value.includes(q[key])));
-  const title = `${tab === "省内汇总" ? "省内" : "跨省"}${metric === "remote" ? "异地扫码明细" : "消费者开瓶明细"}`;
-  const fields = [
-    ["boxCode", "窜货箱码"], ["bottleCode", "窜货底码"], ["orderCode", "订单编码"],
-    ["scanAddress", "扫码开瓶详细地址"], ["terminal", "入库终端名称"], ["contractCode", "合同编码"],
-  ];
+  const remote = metric === "remote";
+  const remoteRows = s.details.remote.filter((r) => matchFields(r, DETAIL_FILTERS, q));
+  const consumerRows = s.details.consumer.map(toConsumer).filter((r) => matchFields(r, CONSUMER_FILTERS, q));
+  const title = `${tab === "省内汇总" ? "省内" : "跨省"}${remote ? "异地扫码明细" : "消费者开瓶明细"}`;
+  const exportRows = remote
+    ? remoteRows.map((r) => DETAIL_COLS.map((c) => r[c.key]))
+    : consumerRows.map((r) => CONSUMER_COLS.map((c) => r[c.key]));
   return (
-    <SubAnn name="汇总明细">
+    <SubAnn name={remote ? "异地扫码明细" : "消费者开瓶明细"}>
       <div className="fixed inset-0 z-50 flex justify-end bg-black/35" onClick={onClose}>
         <div className="flex h-full w-[calc(100vw-250px)] min-w-[900px] max-w-[1500px] flex-col overflow-hidden bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between border-b px-5 py-3">
-            <div className="text-[15px] font-medium text-gray-800">{title}</div>
+            <div>
+              <div className="text-[15px] font-medium text-gray-800">{title}</div>
+              <div className="mt-0.5 text-[12px] text-gray-500">{s.year}-{s.month} {s.branch} {s.dealer} {s.productName}</div>
+            </div>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-700"><X size={18} /></button>
           </div>
-          <div className="border-b bg-[#fafafa] px-5 py-3">
-            <div className="grid grid-cols-3 gap-x-6 gap-y-3">
-              {fields.map(([key, label]) => (
-                <label key={key} className="flex items-center gap-2">
-                  <span className="w-[112px] shrink-0 text-right text-[12px] text-gray-600"><A>{label}</A></span>
-                  <input value={draft[key] || ""} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} onKeyDown={(e) => e.key === "Enter" && setQ(draft)} placeholder={`请输入${label}`} className="h-8 min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 text-[12px] outline-none focus:border-[#9c1f1f]" />
-                </label>
-              ))}
-              <div className="col-span-3 flex justify-end gap-2">
-                <button onClick={() => setQ(draft)} className="flex h-8 items-center gap-1 rounded bg-[#9c1f1f] px-4 text-[12px] text-white hover:bg-[#811919]"><Search size={12} />查询</button>
-                <button onClick={() => { setDraft({}); setQ({}); }} className="flex h-8 items-center gap-1 rounded border border-gray-300 bg-white px-4 text-[12px] text-gray-800 hover:bg-gray-50"><RotateCcw size={12} />重置</button>
-              </div>
-            </div>
+          <div className="max-h-[46%] overflow-auto border-b">
+            <FilterBar fields={remote ? DETAIL_FILTERS : CONSUMER_FILTERS} labelClassName="w-[120px]" value={draft} onChange={setDraft} onSearch={() => setQ(draft)} onReset={() => { setDraft({}); setQ({}); }} />
           </div>
           <div className="flex items-center px-5 py-2.5">
-            <ExportButton onClick={() => exportCsv(`${title}_${s.dealer}_${s.productCode}`, DETAIL_COLS.map((c) => c.label), rows.map((r) => DETAIL_COLS.map((c) => r[c.key])))} />
+            <ExportButton onClick={() => exportCsv(`${title}_${s.dealer}_${s.productCode}`, (remote ? DETAIL_COLS : CONSUMER_COLS).map((c) => c.label), exportRows)} />
           </div>
-          <div className="flex-1 overflow-auto border-t"><DetailTable rows={rows} /></div>
+          <div className="flex-1 overflow-auto border-t">{remote ? <DetailTable rows={remoteRows} /> : <ConsumerTable rows={consumerRows} />}</div>
           <div className="flex items-center justify-between border-t px-5 py-3 text-[12px] text-gray-500">
-            <span>共 {rows.length} 条{metric === "remote" ? "扫码" : "开瓶"}明细</span>
+            <span>共 {remote ? remoteRows.length : consumerRows.length} 条{remote ? "扫码" : "开瓶"}明细</span>
             <button onClick={onClose} className="rounded border border-gray-300 px-4 py-1.5 text-gray-700 hover:bg-gray-50">关闭</button>
           </div>
         </div>
       </div>
     </SubAnn>
   );
+}
+
+function ConsumerTable({ rows }: { rows: ConsumerRow[] }) {
+  return <div className="overflow-auto"><table className="w-full min-w-[3400px] border-collapse text-[12px]"><thead><tr className="bg-[#fafafa] text-left text-gray-600"><th className="border-b border-r px-3 py-2 font-medium">序号</th>{CONSUMER_COLS.map((c) => <th key={c.key} className="whitespace-nowrap border-b border-r px-3 py-2 font-medium"><A>{c.label}</A></th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={r.id} className="border-b hover:bg-[#fef9f9]"><td className="border-r px-3 py-2 text-center">{i + 1}</td>{CONSUMER_COLS.map((c) => <td key={c.key} className="max-w-[260px] whitespace-nowrap border-r px-3 py-2"><span className="block truncate" title={r[c.key] || ""}>{r[c.key] || "—"}</span></td>)}</tr>)}{!rows.length && <tr><td colSpan={CONSUMER_COLS.length + 1} className="py-12 text-center text-gray-400">暂无数据</td></tr>}</tbody></table></div>;
 }
